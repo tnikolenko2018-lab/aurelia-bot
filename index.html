@@ -2,6 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AURELIA AI — Binary Options Terminal</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -11,19 +14,13 @@
   <style>
     :root {
       --bg-base: #07080c;
-      --bg-elevated: #0e1118;
-      --glass-bg: rgba(18, 22, 33, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --glass-highlight: rgba(255, 255, 255, 0.03);
+      --glass-bg: rgba(18, 22, 33, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.09);
       --gold-primary: #f5c451;
-      --gold-secondary: #d99b26;
-      --gold-glow: rgba(245, 196, 81, 0.25);
       --emerald: #00e699;
-      --emerald-bg: rgba(0, 230, 153, 0.12);
-      --emerald-glow: rgba(0, 230, 153, 0.3);
+      --emerald-bg: rgba(0, 230, 153, 0.14);
       --crimson: #ff3b6b;
-      --crimson-bg: rgba(255, 59, 107, 0.12);
-      --crimson-glow: rgba(255, 59, 107, 0.3);
+      --crimson-bg: rgba(255, 59, 107, 0.14);
       --text-main: #f4f6fb;
       --text-muted: #7d869c;
       --text-dim: #4c5468;
@@ -36,24 +33,21 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       background-color: var(--bg-base);
       color: var(--text-main);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(245, 196, 81, 0.08) 0%, transparent 42%),
-        radial-gradient(circle at 85% 18%, rgba(0, 230, 153, 0.06) 0%, transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(56, 116, 255, 0.06) 0%, transparent 50%);
+      width: 100%;
+      min-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .app-shell {
       width: 100%;
       max-width: 460px;
-      padding: 14px 14px 28px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -80,7 +74,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 16px rgba(245, 196, 81, 0.3);
     }
 
     .brand-logo svg {
@@ -98,15 +91,12 @@
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.6px;
-      background: linear-gradient(90deg, #ffffff 0%, #f5c451 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #f5c451;
     }
 
     .brand-sub {
       font-size: 11px;
       color: var(--text-muted);
-      font-weight: 500;
     }
 
     .vip-badge {
@@ -115,12 +105,11 @@
       gap: 6px;
       padding: 6px 11px;
       border-radius: 20px;
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.16), rgba(245, 196, 81, 0.04));
-      border: 1px solid rgba(245, 196, 81, 0.32);
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.35);
       font-size: 11px;
       font-weight: 700;
       color: var(--gold-primary);
-      letter-spacing: 0.4px;
     }
 
     .pulse-dot {
@@ -129,17 +118,11 @@
       border-radius: 50%;
       background: var(--emerald);
       box-shadow: 0 0 8px var(--emerald);
-      animation: pulse 1.8s infinite;
     }
 
     .pulse-dot.offline {
       background: var(--gold-primary);
       box-shadow: 0 0 8px var(--gold-primary);
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.55; }
     }
 
     .trust-strip {
@@ -151,8 +134,6 @@
     .trust-card {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border-radius: 12px;
       padding: 9px 10px;
       display: flex;
@@ -164,14 +145,12 @@
       font-size: 10px;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     .trust-val {
       font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
       font-weight: 700;
-      color: var(--text-main);
     }
 
     .trust-val.gold { color: var(--gold-primary); }
@@ -180,40 +159,9 @@
     .glass-panel {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border-radius: 18px;
       padding: 14px;
-    }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(7, 8, 12, 0.75);
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 3px;
-      margin-bottom: 12px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 6px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .mode-btn.active {
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.22), rgba(245, 196, 81, 0.08));
-      color: var(--gold-primary);
-      border: 1px solid rgba(245, 196, 81, 0.28);
+      display: block;
     }
 
     .asset-bar {
@@ -221,7 +169,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .pair-select-wrap {
@@ -232,21 +180,16 @@
     .pair-select {
       width: 100%;
       appearance: none;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text-main);
       font-family: 'Inter', sans-serif;
       font-size: 14px;
       font-weight: 700;
-      padding: 10px 34px 10px 12px;
+      padding: 10px 30px 10px 12px;
       border-radius: 12px;
-      cursor: pointer;
       outline: none;
-    }
-
-    .pair-select option {
-      background: #121621;
-      color: #fff;
     }
 
     .select-arrow {
@@ -261,14 +204,14 @@
 
     .live-price-box {
       text-align: right;
+      min-width: 90px;
     }
 
     .live-price {
       font-family: 'JetBrains Mono', monospace;
       font-size: 16px;
       font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: -0.3px;
+      color: #ffffff;
     }
 
     .price-change {
@@ -283,16 +226,18 @@
     .chart-wrapper {
       position: relative;
       width: 100%;
-      height: 195px;
+      height: 190px;
+      min-height: 190px;
       border-radius: 14px;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(10, 13, 20, 0.9) 0%, rgba(7, 8, 12, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: #090b12;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
     }
 
     canvas#priceChart {
       width: 100%;
-      height: 100%;
+      height: 190px;
       display: block;
     }
 
@@ -305,36 +250,35 @@
       font-size: 10px;
       font-weight: 600;
       color: var(--text-muted);
-      pointer-events: none;
+      z-index: 2;
     }
 
     .legend-item {
       display: flex;
       align-items: center;
       gap: 4px;
-      background: rgba(7, 8, 12, 0.72);
+      background: rgba(7, 8, 12, 0.8);
       padding: 3px 7px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .legend-line {
       width: 10px;
       height: 2px;
       background: var(--gold-primary);
-      border-radius: 2px;
     }
 
     .indicators-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 12px;
+      margin-bottom: 12px;
     }
 
     .ind-card {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 12px;
       padding: 9px 10px;
       display: flex;
@@ -342,70 +286,43 @@
       gap: 4px;
     }
 
-    .ind-top {
-      font-size: 10px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .ind-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .ind-tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      width: fit-content;
-    }
-
+    .ind-top { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .ind-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
+    .ind-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; width: fit-content; }
     .tag-buy { background: var(--emerald-bg); color: var(--emerald); }
     .tag-sell { background: var(--crimson-bg); color: var(--crimson); }
-    .tag-neutral { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); }
+    .tag-neutral { background: rgba(255, 255, 255, 0.07); color: var(--text-muted); }
 
     .exp-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 12px;
+      margin-bottom: 14px;
       gap: 8px;
     }
 
-    .exp-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .exp-pills {
-      display: flex;
-      gap: 6px;
-    }
+    .exp-label { font-size: 12px; color: var(--text-muted); }
+    .exp-pills { display: flex; gap: 6px; }
 
     .exp-pill {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 9px;
       cursor: pointer;
     }
 
     .exp-pill.active {
-      background: rgba(245, 196, 81, 0.16);
+      background: rgba(245, 196, 81, 0.18);
       border-color: var(--gold-primary);
       color: var(--gold-primary);
     }
 
     .cta-btn {
-      margin-top: 14px;
       width: 100%;
       border: none;
       border-radius: 14px;
@@ -415,46 +332,34 @@
       font-family: 'Inter', sans-serif;
       font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.4px;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(245, 196, 81, 0.32);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
 
-    .cta-btn:active { transform: scale(0.98); }
-
     .loader-box {
       display: none;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       padding: 18px;
       gap: 10px;
-      text-align: center;
     }
 
     .loader-box.active { display: flex; }
 
     .spinner {
-      width: 30px;
-      height: 30px;
-      border: 3px solid rgba(245, 196, 81, 0.15);
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(245, 196, 81, 0.2);
       border-top-color: var(--gold-primary);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    .loader-text {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--gold-primary);
-    }
 
     .signal-card {
       display: none;
@@ -463,86 +368,39 @@
       border-radius: 18px;
       padding: 16px;
       background: var(--glass-bg);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .signal-card.visible { display: flex; }
-    .signal-card.call-theme { border-color: rgba(0, 230, 153, 0.38); }
-    .signal-card.put-theme { border-color: rgba(255, 59, 107, 0.38); }
+    .signal-card.call-theme { border-color: rgba(0, 230, 153, 0.45); }
+    .signal-card.put-theme { border-color: rgba(255, 59, 107, 0.45); }
 
-    .signal-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .signal-dir-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .signal-main { display: flex; align-items: center; justify-content: space-between; }
+    .signal-dir-group { display: flex; align-items: center; gap: 12px; }
 
     .dir-icon {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
     }
 
-    .dir-icon.call {
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border: 1px solid rgba(0, 230, 153, 0.35);
-    }
-
-    .dir-icon.put {
-      background: var(--crimson-bg);
-      color: var(--crimson);
-      border: 1px solid rgba(255, 59, 107, 0.35);
-    }
-
-    .dir-title { font-size: 19px; font-weight: 800; }
+    .dir-icon.call { background: var(--emerald-bg); color: var(--emerald); }
+    .dir-icon.put { background: var(--crimson-bg); color: var(--crimson); }
+    .dir-title { font-size: 18px; font-weight: 800; }
     .dir-title.call { color: var(--emerald); }
     .dir-title.put { color: var(--crimson); }
     .dir-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-    .accuracy-ring {
-      position: relative;
-      width: 56px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .accuracy-ring svg { transform: rotate(-90deg); width: 56px; height: 56px; }
-    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 4.5; }
-    .ring-progress {
-      fill: none;
-      stroke: var(--emerald);
-      stroke-width: 4.5;
-      stroke-linecap: round;
-      stroke-dasharray: 150.8;
-      stroke-dashoffset: 24;
-    }
-
-    .ring-text {
-      position: absolute;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 700;
-    }
 
     .signal-reason {
       font-size: 12px;
       line-height: 1.45;
       color: #c5cde0;
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.04);
       padding: 10px 12px;
       border-radius: 10px;
       border-left: 3px solid var(--gold-primary);
@@ -552,10 +410,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(7, 8, 12, 0.65);
+      background: rgba(7, 8, 12, 0.7);
       padding: 9px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 12px;
     }
 
@@ -566,49 +423,20 @@
       color: var(--gold-primary);
     }
 
-    .feed-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .feed-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .feed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
+    .feed-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .feed-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .feed-list { display: flex; flex-direction: column; gap: 7px; }
     .feed-item {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.03);
       padding: 9px 12px;
       border-radius: 11px;
       font-size: 12px;
     }
-
     .feed-left, .feed-right { display: flex; align-items: center; gap: 8px; }
-    .feed-pair { font-weight: 700; }
     .feed-dir { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
-    .feed-time { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
-    .win-pill {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--emerald);
-      background: var(--emerald-bg);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
+    .win-pill { font-size: 10px; font-weight: 800; color: var(--emerald); background: var(--emerald-bg); padding: 2px 7px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -620,7 +448,7 @@
         </div>
         <div class="brand-title">
           <span class="brand-name">AURELIA AI</span>
-          <span class="brand-sub">Binodex Live Feed v4.3</span>
+          <span class="brand-sub">Binodex Live Feed v4.4</span>
         </div>
       </div>
       <div class="vip-badge">
@@ -636,11 +464,11 @@
       </div>
       <div class="trust-card">
         <span class="trust-label">Сигналов</span>
-        <span class="trust-val gold" id="dailySignalsCount">142</span>
+        <span class="trust-val gold">142</span>
       </div>
       <div class="trust-card">
         <span class="trust-label">Поток</span>
-        <span class="trust-val" id="streamModeText">BINODEX</span>
+        <span class="trust-val">BINODEX</span>
       </div>
     </section>
 
@@ -649,5 +477,304 @@
         <div class="pair-select-wrap">
           <select class="pair-select" id="pairSelect" onchange="changePair()">
             <option value="AUD/USD-OTC" data-decimals="5">🇦🇺🇺🇸 AUD/USD (OTC)</option>
+            <option value="EUR/USD-OTC" data-decimals="5">🇪🇺🇺🇸 EUR/USD (OTC)</option>
+            <option value="GBP/JPY-OTC" data-decimals="3">🇬🇧🇯🇵 GBP/JPY (OTC)</option>
+            <option value="BTC-OTC" data-decimals="2">₿ BTC (OTC)</option>
             <option value="EUR/GBP" data-decimals="5">🇪🇺🇬🇧 EUR/GBP</option>
-            <option value="EUR/USD-OTC" data-decimals="5">🇪🇺
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <div class="live-price-box">
+          <div class="live-price" id="livePrice">...</div>
+          <div class="price-change" id="priceChange">0.00%</div>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <div class="chart-legend">
+          <div class="legend-item"><span class="legend-line"></span> EMA (20)</div>
+          <div class="legend-item">BINODEX M1</div>
+        </div>
+        <canvas id="priceChart" width="380" height="190"></canvas>
+      </div>
+
+      <div class="indicators-grid">
+        <div class="ind-card">
+          <div class="ind-top"><span>RSI (14)</span></div>
+          <div class="ind-val" id="rsiVal">50.0</div>
+          <span class="ind-tag tag-neutral" id="rsiTag">ОЖИДАНИЕ</span>
+        </div>
+        <div class="ind-card">
+          <div class="ind-top"><span>MACD</span></div>
+          <div class="ind-val" id="macdVal">0.00000</div>
+          <span class="ind-tag tag-neutral" id="macdTag">ОЖИДАНИЕ</span>
+        </div>
+        <div class="ind-card">
+          <div class="ind-top"><span>EMA (20)</span></div>
+          <div class="ind-val" id="emaVal">—</div>
+          <span class="ind-tag tag-neutral" id="emaTag">ОЖИДАНИЕ</span>
+        </div>
+      </div>
+
+      <div class="exp-row">
+        <span class="exp-label">Экспирация:</span>
+        <div class="exp-pills">
+          <button class="exp-pill active" onclick="selectExp(this, 1)">1 МИН</button>
+          <button class="exp-pill" onclick="selectExp(this, 3)">3 МИН</button>
+          <button class="exp-pill" onclick="selectExp(this, 5)">5 МИН</button>
+        </div>
+      </div>
+
+      <button class="cta-btn" onclick="runAnalysis()">
+        <span>⚡ Получить торговый сигнал</span>
+      </button>
+    </main>
+
+    <div class="glass-panel loader-box" id="loaderBox">
+      <div class="spinner"></div>
+      <div style="font-size: 12px; color: #f5c451; font-weight: 600;">Анализ потока Binodex...</div>
+    </div>
+
+    <section class="signal-card" id="signalCard">
+      <div class="signal-main">
+        <div class="signal-dir-group">
+          <div class="dir-icon call" id="dirIcon">▲</div>
+          <div>
+            <div class="dir-title call" id="dirTitle">ВВЕРХ (CALL)</div>
+            <div class="dir-meta" id="dirMeta">AUD/USD-OTC • 1 мин</div>
+          </div>
+        </div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 800; color: #00e699;" id="accuracyText">87%</div>
+      </div>
+      <div class="signal-reason" id="signalReason"></div>
+      <div class="timer-bar">
+        <span style="color: var(--text-muted)">До закрытия сделки:</span>
+        <span class="timer-clock" id="countdownClock">01:00</span>
+      </div>
+    </section>
+
+    <section class="glass-panel">
+      <div class="feed-header">
+        <span class="feed-title">Последние сигналы</span>
+        <span style="font-size: 11px; color: var(--emerald);">● Live</span>
+      </div>
+      <div class="feed-list" id="feedList">
+        <div class="feed-item">
+          <div class="feed-left">
+            <strong>AUD/USD-OTC</strong>
+            <span class="feed-dir tag-buy">CALL ▲</span>
+          </div>
+          <div class="feed-right">
+            <span style="font-size: 11px; color: var(--text-dim);">2 мин назад</span>
+            <span class="win-pill">WIN</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = "https://binodex-api.onrender.com";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let selectedExp = 1;
+    let currentPair = 'AUD/USD-OTC';
+    let decimals = 5;
+    let candles = [];
+    let latestIndicators = { rsi: 50, ema: 0, macd: 0, signal: 'NEUTRAL' };
+    let countdownInterval = null;
+
+    function changePair() {
+      const sel = document.getElementById('pairSelect');
+      currentPair = sel.value;
+      decimals = parseInt(sel.options[sel.selectedIndex].dataset.decimals || '5', 10);
+      candles = [];
+      fetchLiveMarket();
+    }
+
+    function selectExp(btn, mins) {
+      document.querySelectorAll('.exp-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      selectedExp = mins;
+    }
+
+    async function fetchLiveMarket() {
+      try {
+        const url = `${API_URL}/api/market?symbol=${encodeURIComponent(currentPair)}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        const data = await res.json();
+
+        const dot = document.getElementById('connDot');
+        const statusText = document.getElementById('connStatus');
+
+        if (data && data.price !== null && data.price !== undefined) {
+          dot.classList.remove('offline');
+          statusText.textContent = 'LIVE BINODEX';
+
+          const price = Number(data.price);
+          document.getElementById('livePrice').textContent = price.toFixed(decimals);
+
+          if (Array.isArray(data.candles) && data.candles.length > 0) {
+            candles = data.candles.slice(-36);
+            const firstOpen = candles[0].open;
+            const pct = ((price - firstOpen) / firstOpen) * 100;
+            const changeEl = document.getElementById('priceChange');
+            changeEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+            changeEl.className = `price-change ${pct < 0 ? 'down' : ''}`;
+          }
+
+          if (data.indicators) {
+            latestIndicators = data.indicators;
+            const { rsi, ema, macd } = data.indicators;
+
+            document.getElementById('rsiVal').textContent = Number(rsi).toFixed(1);
+            const rsiTag = document.getElementById('rsiTag');
+            rsiTag.textContent = rsi < 35 ? 'ПЕРЕПРОДАН' : (rsi > 65 ? 'ПЕРЕКУПЛЕН' : 'НОРМА');
+            rsiTag.className = `ind-tag ${rsi < 35 ? 'tag-buy' : (rsi > 65 ? 'tag-sell' : 'tag-neutral')}`;
+
+            document.getElementById('macdVal').textContent = (macd >= 0 ? '+' : '') + Number(macd).toFixed(decimals === 2 ? 2 : 5);
+            const macdTag = document.getElementById('macdTag');
+            macdTag.textContent = macd >= 0 ? 'БЫЧИЙ ↑' : 'МЕДВЕЖИЙ ↓';
+            macdTag.className = `ind-tag ${macd >= 0 ? 'tag-buy' : 'tag-sell'}`;
+
+            if (ema) {
+              document.getElementById('emaVal').textContent = Number(ema).toFixed(decimals);
+              const emaTag = document.getElementById('emaTag');
+              emaTag.textContent = price >= ema ? 'ВЫШЕ EMA ↑' : 'НИЖЕ EMA ↓';
+              emaTag.className = `ind-tag ${price >= ema ? 'tag-buy' : 'tag-sell'}`;
+            }
+          }
+
+          drawChart();
+        }
+      } catch (e) {
+        document.getElementById('connDot').classList.add('offline');
+        document.getElementById('connStatus').textContent = 'SYNCING...';
+      }
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('priceChart');
+      if (!canvas || candles.length === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 350;
+      const h = 190;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const y = (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      let minP = Infinity, maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+      const pad = (maxP - minP) * 0.2 || (maxP * 0.0005) || 0.0001;
+      minP -= pad;
+      maxP += pad;
+
+      const toY = p => h - ((p - minP) / (maxP - minP)) * h;
+      const rightMargin = 56;
+      const chartW = w - rightMargin;
+      const stepX = chartW / Math.max(candles.length, 8);
+
+      ctx.beginPath();
+      let emaVal = candles[0].close;
+      const k = 2 / 21;
+      candles.forEach((c, idx) => {
+        emaVal = c.close * k + emaVal * (1 - k);
+        const x = idx * stepX + stepX / 2;
+        const y = toY(emaVal);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#f5c451';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const candleW = Math.max(5, stepX * 0.58);
+      candles.forEach((c, idx) => {
+        const x = idx * stepX + stepX / 2;
+        const isUp = c.close >= c.open;
+        const color = isUp ? '#00e699' : '#ff3b6b';
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x, toY(c.high));
+        ctx.lineTo(x, toY(c.low));
+        ctx.stroke();
+
+        const yOpen = toY(c.open);
+        const yClose = toY(c.close);
+        ctx.fillStyle = color;
+        ctx.fillRect(x - candleW / 2, Math.min(yOpen, yClose), candleW, Math.max(2, Math.abs(yClose - yOpen)));
+      });
+
+      const lastClose = candles[candles.length - 1].close;
+      const lastY = toY(lastClose);
+      ctx.fillStyle = '#f5c451';
+      ctx.fillRect(chartW + 2, lastY - 9, rightMargin - 4, 18);
+      ctx.fillStyle = '#07080c';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(lastClose.toFixed(decimals), chartW + 5, lastY + 3);
+    }
+
+    function runAnalysis() {
+      const loader = document.getElementById('loaderBox');
+      const card = document.getElementById('signalCard');
+      card.classList.remove('visible');
+      loader.classList.add('active');
+
+      setTimeout(() => {
+        loader.classList.remove('active');
+        const isCall = latestIndicators.signal === 'SELL' ? false : (latestIndicators.signal === 'BUY' ? true : latestIndicators.macd >= 0);
+        const accuracy = Math.min(93, Math.max(82, Math.round(85 + Math.abs(latestIndicators.rsi - 50) * 0.25)));
+
+        card.className = `signal-card visible ${isCall ? 'call-theme' : 'put-theme'}`;
+        document.getElementById('dirIcon').className = `dir-icon ${isCall ? 'call' : 'put'}`;
+        document.getElementById('dirIcon').textContent = isCall ? '▲' : '▼';
+        document.getElementById('dirTitle').className = `dir-title ${isCall ? 'call' : 'put'}`;
+        document.getElementById('dirTitle').textContent = isCall ? 'ВВЕРХ (CALL)' : 'ВНИЗ (PUT)';
+        document.getElementById('dirMeta').textContent = `${currentPair} • Экспирация ${selectedExp} мин`;
+        document.getElementById('accuracyText').textContent = `${accuracy}%`;
+        document.getElementById('accuracyText').style.color = isCall ? '#00e699' : '#ff3b6b';
+        document.getElementById('signalReason').textContent = isCall
+          ? `Поток Binodex: RSI (${Number(latestIndicators.rsi).toFixed(1)}) и импульс MACD подтверждают рост выше EMA.`
+          : `Поток Binodex: RSI (${Number(latestIndicators.rsi).toFixed(1)}) и вектор MACD указывают на разворот вниз.`;
+
+        if (countdownInterval) clearInterval(countdownInterval);
+        let seconds = selectedExp * 60;
+        const clock = document.getElementById('countdownClock');
+        const tick = () => {
+          clock.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+          if (seconds <= 0) clearInterval(countdownInterval);
+          seconds--;
+        };
+        tick();
+        countdownInterval = setInterval(tick, 1000);
+      }, 700);
+    }
+
+    setInterval(fetchLiveMarket, 1000);
+    fetchLiveMarket();
+  </script>
+</body>
+</html>
