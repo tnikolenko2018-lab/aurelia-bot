@@ -59,7 +59,6 @@
       gap: 12px;
     }
 
-    /* Header */
     .header {
       display: flex;
       align-items: center;
@@ -82,7 +81,6 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 16px rgba(245, 196, 81, 0.3);
-      position: relative;
     }
 
     .brand-logo svg {
@@ -134,12 +132,16 @@
       animation: pulse 1.8s infinite;
     }
 
+    .pulse-dot.offline {
+      background: var(--gold-primary);
+      box-shadow: 0 0 8px var(--gold-primary);
+    }
+
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.45); opacity: 0.55; }
     }
 
-    /* Trust Strip */
     .trust-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -175,7 +177,6 @@
     .trust-val.gold { color: var(--gold-primary); }
     .trust-val.green { color: var(--emerald); }
 
-    /* Glass Card */
     .glass-panel {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
@@ -186,7 +187,6 @@
       padding: 14px;
     }
 
-    /* Mode Switcher */
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -214,10 +214,8 @@
       background: linear-gradient(135deg, rgba(245, 196, 81, 0.22), rgba(245, 196, 81, 0.08));
       color: var(--gold-primary);
       border: 1px solid rgba(245, 196, 81, 0.28);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     }
 
-    /* Asset Selector & Price Header */
     .asset-bar {
       display: flex;
       align-items: center;
@@ -282,7 +280,6 @@
 
     .price-change.down { color: var(--crimson); }
 
-    /* Chart Container */
     .chart-wrapper {
       position: relative;
       width: 100%;
@@ -304,7 +301,7 @@
       top: 8px;
       left: 10px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       font-size: 10px;
       font-weight: 600;
       color: var(--text-muted);
@@ -315,10 +312,10 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      background: rgba(7, 8, 12, 0.65);
+      background: rgba(7, 8, 12, 0.72);
       padding: 3px 7px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .legend-line {
@@ -328,7 +325,6 @@
       border-radius: 2px;
     }
 
-    /* Indicators Grid */
     .indicators-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -347,9 +343,6 @@
     }
 
     .ind-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       font-size: 10px;
       color: var(--text-muted);
       font-weight: 600;
@@ -374,7 +367,6 @@
     .tag-sell { background: var(--crimson-bg); color: var(--crimson); }
     .tag-neutral { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); }
 
-    /* Expiration Pills */
     .exp-row {
       display: flex;
       align-items: center;
@@ -404,7 +396,6 @@
       padding: 6px 12px;
       border-radius: 9px;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .exp-pill.active {
@@ -413,7 +404,6 @@
       color: var(--gold-primary);
     }
 
-    /* Primary CTA Button */
     .cta-btn {
       margin-top: 14px;
       width: 100%;
@@ -428,52 +418,44 @@
       letter-spacing: 0.4px;
       text-transform: uppercase;
       cursor: pointer;
-      position: relative;
-      overflow: hidden;
       box-shadow: 0 8px 24px rgba(245, 196, 81, 0.32);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
 
-    .cta-btn:active {
-      transform: scale(0.98);
+    .cta-btn:active { transform: scale(0.98); }
+
+    .loader-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 10px;
+      text-align: center;
     }
 
-    .cta-btn::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-      transform: skewX(-20deg);
-      animation: shimmer 3.2s infinite;
+    .loader-box.active { display: flex; }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(245, 196, 81, 0.15);
+      border-top-color: var(--gold-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
     }
 
-    @keyframes shimmer {
-      0% { left: -100%; }
-      45%, 100% { left: 160%; }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .webhook-sim-btn {
-      margin-top: 8px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(245, 196, 81, 0.4);
-      color: var(--gold-primary);
+    .loader-text {
       font-size: 12px;
       font-weight: 600;
-      padding: 10px;
-      border-radius: 11px;
-      cursor: pointer;
-      display: none;
+      color: var(--gold-primary);
     }
 
-    /* Signal Result Card */
     .signal-card {
       display: none;
       flex-direction: column;
@@ -483,27 +465,11 @@
       background: var(--glass-bg);
       border: 1px solid rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(20px);
-      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .signal-card.visible {
-      display: flex;
-    }
-
-    .signal-card.call-theme {
-      border-color: rgba(0, 230, 153, 0.38);
-      box-shadow: 0 12px 34px rgba(0, 230, 153, 0.14);
-    }
-
-    .signal-card.put-theme {
-      border-color: rgba(255, 59, 107, 0.38);
-      box-shadow: 0 12px 34px rgba(255, 59, 107, 0.14);
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .signal-card.visible { display: flex; }
+    .signal-card.call-theme { border-color: rgba(0, 230, 153, 0.38); }
+    .signal-card.put-theme { border-color: rgba(255, 59, 107, 0.38); }
 
     .signal-main {
       display: flex;
@@ -532,32 +498,19 @@
       background: var(--emerald-bg);
       color: var(--emerald);
       border: 1px solid rgba(0, 230, 153, 0.35);
-      box-shadow: 0 0 18px var(--emerald-glow);
     }
 
     .dir-icon.put {
       background: var(--crimson-bg);
       color: var(--crimson);
       border: 1px solid rgba(255, 59, 107, 0.35);
-      box-shadow: 0 0 18px var(--crimson-glow);
     }
 
-    .dir-title {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
+    .dir-title { font-size: 19px; font-weight: 800; }
     .dir-title.call { color: var(--emerald); }
     .dir-title.put { color: var(--crimson); }
+    .dir-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
-    .dir-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Circular Accuracy Ring */
     .accuracy-ring {
       position: relative;
       width: 56px;
@@ -567,26 +520,15 @@
       justify-content: center;
     }
 
-    .accuracy-ring svg {
-      transform: rotate(-90deg);
-      width: 56px;
-      height: 56px;
-    }
-
-    .ring-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.08);
-      stroke-width: 4.5;
-    }
-
+    .accuracy-ring svg { transform: rotate(-90deg); width: 56px; height: 56px; }
+    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 4.5; }
     .ring-progress {
       fill: none;
       stroke: var(--emerald);
       stroke-width: 4.5;
       stroke-linecap: round;
       stroke-dasharray: 150.8;
-      stroke-dashoffset: 150.8;
-      transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s;
+      stroke-dashoffset: 24;
     }
 
     .ring-text {
@@ -594,7 +536,6 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 700;
-      color: var(--text-main);
     }
 
     .signal-reason {
@@ -618,10 +559,6 @@
       font-size: 12px;
     }
 
-    .timer-label {
-      color: var(--text-muted);
-    }
-
     .timer-clock {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
@@ -629,13 +566,11 @@
       color: var(--gold-primary);
     }
 
-    /* Recent Signals Feed */
     .feed-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 8px;
-      padding: 0 2px;
     }
 
     .feed-title {
@@ -643,7 +578,6 @@
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
     }
 
     .feed-list {
@@ -663,84 +597,22 @@
       font-size: 12px;
     }
 
-    .feed-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .feed-pair {
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .feed-dir {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-
-    .feed-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .feed-time {
-      font-size: 11px;
-      color: var(--text-dim);
-    }
-
+    .feed-left, .feed-right { display: flex; align-items: center; gap: 8px; }
+    .feed-pair { font-weight: 700; }
+    .feed-dir { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+    .feed-time { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
     .win-pill {
       font-size: 10px;
       font-weight: 800;
       color: var(--emerald);
       background: var(--emerald-bg);
-      border: 1px solid rgba(0, 230, 153, 0.25);
       padding: 2px 7px;
       border-radius: 6px;
-    }
-
-    /* Analyzing Overlay */
-    .loader-box {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      gap: 10px;
-      text-align: center;
-    }
-
-    .loader-box.active {
-      display: flex;
-    }
-
-    .spinner {
-      width: 30px;
-      height: 30px;
-      border: 3px solid rgba(245, 196, 81, 0.15);
-      border-top-color: var(--gold-primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .loader-text {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--gold-primary);
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Bar -->
     <header class="header">
       <div class="brand">
         <div class="brand-logo">
@@ -748,16 +620,15 @@
         </div>
         <div class="brand-title">
           <span class="brand-name">AURELIA AI</span>
-          <span class="brand-sub">Quantum Signal Engine v4.2</span>
+          <span class="brand-sub">Binodex Live Feed v4.3</span>
         </div>
       </div>
       <div class="vip-badge">
-        <span class="pulse-dot"></span>
-        <span>VIP ACCESS</span>
+        <span class="pulse-dot offline" id="connDot"></span>
+        <span id="connStatus">CONNECTING</span>
       </div>
     </header>
 
-    <!-- Trust Metrics -->
     <section class="trust-strip">
       <div class="trust-card">
         <span class="trust-label">Винрейт 24ч</span>
@@ -768,339 +639,15 @@
         <span class="trust-val gold" id="dailySignalsCount">142</span>
       </div>
       <div class="trust-card">
-        <span class="trust-label">Трейдеров</span>
-        <span class="trust-val" id="onlineUsersCount">318</span>
+        <span class="trust-label">Поток</span>
+        <span class="trust-val" id="streamModeText">BINODEX</span>
       </div>
     </section>
 
-    <!-- Main Terminal Panel -->
     <main class="glass-panel">
-      <!-- Mode Switch -->
-      <div class="mode-switch">
-        <button class="mode-btn active" id="modeAutoBtn" onclick="setMode('auto')">AI Индикаторы</button>
-        <button class="mode-btn" id="modeWebhookBtn" onclick="setMode('webhook')">TradingView Webhook</button>
-      </div>
-
-      <!-- Asset & Price -->
       <div class="asset-bar">
         <div class="pair-select-wrap">
           <select class="pair-select" id="pairSelect" onchange="changePair()">
-            <option value="EUR/USD" data-base="1.08420" data-decimals="5">🇪🇺🇺🇸 EUR/USD</option>
-            <option value="GBP/JPY" data-base="193.450" data-decimals="3">🇬🇧🇯🇵 GBP/JPY</option>
-            <option value="EUR/USD OTC" data-base="1.08510" data-decimals="5">⚡ EUR/USD (OTC)</option>
-            <option value="USD/CHF" data-base="0.88140" data-decimals="5">🇺🇸🇨🇭 USD/CHF</option>
-            <option value="BTC/USD" data-base="94280.50" data-decimals="2">₿ BTC/USD</option>
-          </select>
-          <span class="select-arrow">▼</span>
-        </div>
-        <div class="live-price-box">
-          <div class="live-price" id="livePrice">1.08420</div>
-          <div class="price-change" id="priceChange">+0.14%</div>
-        </div>
-      </div>
-
-      <!-- Candlestick Chart -->
-      <div class="chart-wrapper">
-        <div class="chart-legend">
-          <div class="legend-item"><span class="legend-line"></span> EMA (50)</div>
-          <div class="legend-item">M1 LIVE</div>
-        </div>
-        <canvas id="priceChart"></canvas>
-      </div>
-
-      <!-- Real-Time Indicators -->
-      <div class="indicators-grid">
-        <div class="ind-card">
-          <div class="ind-top"><span>RSI (14)</span></div>
-          <div class="ind-val" id="rsiVal">48.2</div>
-          <span class="ind-tag tag-neutral" id="rsiTag">НЕЙТРАЛЬНО</span>
-        </div>
-        <div class="ind-card">
-          <div class="ind-top"><span>MACD</span></div>
-          <div class="ind-val" id="macdVal">+0.00012</div>
-          <span class="ind-tag tag-buy" id="macdTag">ИМПУЛЬС ↑</span>
-        </div>
-        <div class="ind-card">
-          <div class="ind-top"><span>EMA (50)</span></div>
-          <div class="ind-val" id="emaVal">1.08390</div>
-          <span class="ind-tag tag-buy" id="emaTag">ТРЕНД ↑</span>
-        </div>
-      </div>
-
-      <!-- Expiration Time -->
-      <div class="exp-row">
-        <span class="exp-label">Время экспирации:</span>
-        <div class="exp-pills">
-          <button class="exp-pill active" onclick="selectExp(this, 1)">1 МИН</button>
-          <button class="exp-pill" onclick="selectExp(this, 3)">3 МИН</button>
-          <button class="exp-pill" onclick="selectExp(this, 5)">5 МИН</button>
-        </div>
-      </div>
-
-      <!-- Action Button -->
-      <button class="cta-btn" id="generateBtn" onclick="runAnalysis()">
-        <span>⚡ Получить торговый сигнал</span>
-      </button>
-
-      <!-- Webhook Test Button -->
-      <button class="webhook-sim-btn" id="webhookSimBtn" onclick="simulateWebhook()">
-        📡 Имитировать входящий алерт из TradingView
-      </button>
-    </main>
-
-    <!-- Analyzing Loader -->
-    <div class="glass-panel loader-box" id="loaderBox">
-      <div class="spinner"></div>
-      <div class="loader-text" id="loaderText">Синхронизация потоков котировок...</div>
-    </div>
-
-    <!-- Signal Output Card -->
-    <section class="signal-card" id="signalCard">
-      <div class="signal-main">
-        <div class="signal-dir-group">
-          <div class="dir-icon call" id="dirIcon">▲</div>
-          <div>
-            <div class="dir-title call" id="dirTitle">ВВЕРХ (CALL)</div>
-            <div class="dir-meta" id="dirMeta">EUR/USD • Экспирация 1 мин</div>
-          </div>
-        </div>
-
-        <div class="accuracy-ring">
-          <svg viewBox="0 0 56 56">
-            <circle class="ring-bg" cx="28" cy="28" r="24"></circle>
-            <circle class="ring-progress" id="ringProgress" cx="28" cy="28" r="24"></circle>
-          </svg>
-          <span class="ring-text" id="accuracyText">87%</span>
-        </div>
-      </div>
-
-      <div class="signal-reason" id="signalReason">
-        Цена закрепилась выше EMA(50), RSI развернулся из зоны перепроданности, гистограмма MACD подтверждает восходящий импульс.
-      </div>
-
-      <div class="timer-bar">
-        <span class="timer-label">До закрытия сделки:</span>
-        <span class="timer-clock" id="countdownClock">01:00</span>
-      </div>
-    </section>
-
-    <!-- Live Feed -->
-    <section class="glass-panel">
-      <div class="feed-header">
-        <span class="feed-title">Последние сигналы терминала</span>
-        <span style="font-size: 11px; color: var(--emerald);">● Live</span>
-      </div>
-      <div class="feed-list" id="feedList">
-        <div class="feed-item">
-          <div class="feed-left">
-            <span class="feed-pair">EUR/USD</span>
-            <span class="feed-dir tag-buy">CALL ▲</span>
-          </div>
-          <div class="feed-right">
-            <span class="feed-time">2 мин назад</span>
-            <span class="win-pill">WIN</span>
-          </div>
-        </div>
-        <div class="feed-item">
-          <div class="feed-left">
-            <span class="feed-pair">GBP/JPY</span>
-            <span class="feed-dir tag-sell">PUT ▼</span>
-          </div>
-          <div class="feed-right">
-            <span class="feed-time">6 мин назад</span>
-            <span class="win-pill">WIN</span>
-          </div>
-        </div>
-        <div class="feed-item">
-          <div class="feed-left">
-            <span class="feed-pair">EUR/USD OTC</span>
-            <span class="feed-dir tag-buy">CALL ▲</span>
-          </div>
-          <div class="feed-right">
-            <span class="feed-time">11 мин назад</span>
-            <span class="win-pill">WIN</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    // Telegram WebApp Init
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor('#07080c');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#07080c');
-    }
-
-    function triggerHaptic(type = 'medium') {
-      if (tg && tg.HapticFeedback) {
-        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
-        else tg.HapticFeedback.impactOccurred(type);
-      }
-    }
-
-    // App State
-    let currentMode = 'auto';
-    let selectedExp = 1;
-    let currentPair = 'EUR/USD';
-    let basePrice = 1.08420;
-    let decimals = 5;
-    let candles = [];
-    let signalMarker = null;
-    let countdownInterval = null;
-
-    // Indicators State
-    let currentRSI = 52.4;
-    let currentMACD = 0.00014;
-    let currentEMA = 1.08395;
-
-    // Generate Initial Candles
-    function initCandles() {
-      candles = [];
-      signalMarker = null;
-      let price = basePrice;
-      const step = basePrice * 0.00035;
-      for (let i = 0; i < 36; i++) {
-        const open = price;
-        const delta = (Math.random() - 0.48) * step;
-        const close = open + delta;
-        const high = Math.max(open, close) + Math.random() * step * 0.6;
-        const low = Math.min(open, close) - Math.random() * step * 0.6;
-        candles.push({ open, high, low, close });
-        price = close;
-      }
-      updateIndicators();
-      drawChart();
-    }
-
-    function calculateEMA(data, period = 12) {
-      if (!data.length) return basePrice;
-      const k = 2 / (period + 1);
-      let ema = data[0].close;
-      for (let i = 1; i < data.length; i++) {
-        ema = data[i].close * k + ema * (1 - k);
-      }
-      return ema;
-    }
-
-    function updateIndicators() {
-      const last = candles[candles.length - 1];
-      const prev = candles[candles.length - 2];
-
-      // Calculate RSI (14)
-      let gains = 0, losses = 0;
-      const slice = candles.slice(-15);
-      for (let i = 1; i < slice.length; i++) {
-        const diff = slice[i].close - slice[i - 1].close;
-        if (diff >= 0) gains += diff;
-        else losses -= diff;
-      }
-      const rs = losses === 0 ? 100 : gains / losses;
-      currentRSI = Math.min(88, Math.max(14, 100 - (100 / (1 + rs))));
-
-      // EMA & MACD
-      currentEMA = calculateEMA(candles, 14);
-      const fastEMA = calculateEMA(candles, 6);
-      currentMACD = fastEMA - currentEMA;
-
-      // Update UI Price
-      document.getElementById('livePrice').textContent = last.close.toFixed(decimals);
-      const pct = ((last.close - candles[0].open) / candles[0].open) * 100;
-      const changeEl = document.getElementById('priceChange');
-      changeEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
-      changeEl.className = `price-change ${pct < 0 ? 'down' : ''}`;
-
-      // Update UI Indicators
-      const rsiEl = document.getElementById('rsiVal');
-      const rsiTag = document.getElementById('rsiTag');
-      rsiEl.textContent = currentRSI.toFixed(1);
-      if (currentRSI < 38) {
-        rsiTag.textContent = 'ПЕРЕПРОДАН';
-        rsiTag.className = 'ind-tag tag-buy';
-      } else if (currentRSI > 64) {
-        rsiTag.textContent = 'ПЕРЕКУПЛЕН';
-        rsiTag.className = 'ind-tag tag-sell';
-      } else {
-        rsiTag.textContent = 'НОРМА';
-        rsiTag.className = 'ind-tag tag-neutral';
-      }
-
-      const macdEl = document.getElementById('macdVal');
-      const macdTag = document.getElementById('macdTag');
-      macdEl.textContent = (currentMACD >= 0 ? '+' : '') + currentMACD.toFixed(decimals === 2 ? 2 : 5);
-      if (currentMACD >= 0) {
-        macdTag.textContent = 'БЫЧИЙ ↑';
-        macdTag.className = 'ind-tag tag-buy';
-      } else {
-        macdTag.textContent = 'МЕДВЕЖИЙ ↓';
-        macdTag.className = 'ind-tag tag-sell';
-      }
-
-      const emaEl = document.getElementById('emaVal');
-      const emaTag = document.getElementById('emaTag');
-      emaEl.textContent = currentEMA.toFixed(decimals);
-      if (last.close >= currentEMA) {
-        emaTag.textContent = 'ВЫШЕ EMA ↑';
-        emaTag.className = 'ind-tag tag-buy';
-      } else {
-        emaTag.textContent = 'НИЖЕ EMA ↓';
-        emaTag.className = 'ind-tag tag-sell';
-      }
-    }
-
-    // Draw Canvas Chart
-    function drawChart() {
-      const canvas = document.getElementById('priceChart');
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const w = rect.width;
-      const h = rect.height;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Grid lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-      ctx.lineWidth = 1;
-      for (let i = 1; i < 4; i++) {
-        const y = (h / 4) * i;
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-
-      let minP = Infinity, maxP = -Infinity;
-      candles.forEach(c => {
-        if (c.low < minP) minP = c.low;
-        if (c.high > maxP) maxP = c.high;
-      });
-      const pad = (maxP - minP) * 0.18 || basePrice * 0.0005;
-      minP -= pad;
-      maxP += pad;
-
-      const toY = p => h - ((p - minP) / (maxP - minP)) * h;
-      const rightMargin = 54;
-      const chartW = w - rightMargin;
-      const stepX = chartW / candles.length;
-
-      // Compute EMA points
-      const emaPoints = [];
-      let emaVal = candles[0].close;
-      const k = 2 / (14 + 1);
-      candles.forEach((c, idx) => {
-        emaVal = c.close * k + emaVal * (1 - k);
-        emaPoints.push({ x: idx * stepX + stepX / 2, y: toY(emaVal) });
-      });
-
-      // Gradient fill under EMA
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, 'rgba(245, 196, 81, 0.16)');
-      grad.add
+            <option value="AUD/USD-OTC" data-decimals="5">🇦🇺🇺🇸 AUD/USD (OTC)</option>
+            <option value="EUR/GBP" data-decimals="5">🇪🇺🇬🇧 EUR/GBP</option>
+            <option value="EUR/USD-OTC" data-decimals="5">🇪🇺
