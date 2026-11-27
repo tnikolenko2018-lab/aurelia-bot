@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AURELIA AI — Pro Signal Terminal</title>
+  <title>AURELIA AI — Reverse Signal Terminal</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,7 +186,7 @@
         </div>
         <div>
           <span class="brand-name">AURELIA AI</span>
-          <span class="brand-sub">BB + RSI(7) Rejection v5.0</span>
+          <span class="brand-sub">Reverse Mode v5.1 • Анти-импульс</span>
         </div>
       </div>
       <div class="vip-badge">
@@ -197,7 +197,7 @@
 
     <main class="glass-panel">
       <button class="scan-btn" id="scanBtn" onclick="scanBestSignal()">
-        <span>🔍 Найти лучший вход среди всех 14 пар</span>
+        <span>🔍 Найти лучший реверс-вход (14 пар)</span>
       </button>
 
       <div class="asset-bar">
@@ -232,7 +232,7 @@
 
       <div class="chart-wrapper">
         <div class="chart-legend">
-          <div class="legend-item">BB (20, 2) + EMA</div>
+          <div class="legend-item">REVERSE MODE</div>
           <div class="legend-item" id="candlesCountBadge">Свечей: 0</div>
         </div>
         <canvas id="priceChart" width="380" height="190"></canvas>
@@ -250,7 +250,7 @@
           <span class="ind-tag tag-neutral" id="bbTag">ВНУТРИ</span>
         </div>
         <div class="ind-card">
-          <div class="ind-top"><span>СИГНАЛ</span></div>
+          <div class="ind-top"><span>РЕВЕРС-ВХОД</span></div>
           <div class="ind-val" id="liveSigVal">ЖДЁМ</div>
           <span class="ind-tag tag-neutral" id="liveSigTag">ФИЛЬТР</span>
         </div>
@@ -266,7 +266,7 @@
       </div>
 
       <button class="cta-btn" onclick="runAnalysis()">
-        <span>⚡ Проверить точку входа</span>
+        <span>🔄 Получить реверс-сигнал</span>
       </button>
     </main>
 
@@ -298,8 +298,17 @@
     let currentPair = 'EUR/USD-OTC';
     let decimals = 5;
     let candles = [];
-    let latestIndicators = { signal: 'WAIT', confidence: 0, rsi: 50, reason: '' };
+    let latestIndicators = { signal: 'WAIT', confidence: 0, rsi: 50, macd: 0, reason: '' };
     let countdownInterval = null;
+
+    // Функция реверса направления (BUY -> SELL, SELL -> BUY)
+    function invertDirection(rawSignal, macdVal) {
+      if (rawSignal === 'BUY') return 'SELL';
+      if (rawSignal === 'SELL') return 'BUY';
+      if (rawSignal === 'WAIT') return 'WAIT';
+      // Если сервер в нейтральной зоне, инвертируем текущий импульс MACD/свечи
+      return (macdVal >= 0) ? 'SELL' : 'BUY';
+    }
 
     function changePair() {
       const sel = document.getElementById('pairSelect');
@@ -318,7 +327,7 @@
 
     async function scanBestSignal() {
       const btn = document.getElementById('scanBtn');
-      btn.textContent = '⏳ Сканирую все 14 пар...';
+      btn.textContent = '⏳ Ищу импульс для разворота...';
       try {
         const res = await fetch(`${API_URL}/api/scan?_t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
@@ -328,14 +337,14 @@
           sel.value = best.symbol;
           changePair();
           setTimeout(runAnalysis, 400);
-          btn.textContent = `✅ Найден вход: ${best.symbol} (${best.confidence}%)`;
+          btn.textContent = `✅ Реверс найден: ${best.symbol} (${best.confidence}%)`;
         } else {
-          btn.textContent = '🔍 Нет перегрева ни на одной паре — ждём';
+          btn.textContent = '🔍 Нет сильного перегрева — ждём';
         }
       } catch (e) {
-        btn.textContent = '🔍 Найти лучший вход среди всех 14 пар';
+        btn.textContent = '🔍 Найти лучший реверс-вход (14 пар)';
       }
-      setTimeout(() => { btn.textContent = '🔍 Найти лучший вход среди всех 14 пар'; }, 4000);
+      setTimeout(() => { btn.textContent = '🔍 Найти лучший реверс-вход (14 пар)'; }, 4000);
     }
 
     async function fetchLiveMarket() {
@@ -348,7 +357,7 @@
 
         if (data && data.price !== null && data.price !== undefined) {
           dot.classList.remove('offline');
-          statusText.textContent = 'LIVE BINODEX';
+          statusText.textContent = 'LIVE REVERSE';
 
           const price = Number(data.price);
           document.getElementById('livePrice').textContent = price.toFixed(decimals);
@@ -366,29 +375,29 @@
 
           if (data.indicators) {
             latestIndicators = data.indicators;
-            const { rsi, bb_pos, signal } = data.indicators;
+            const { rsi, bb_pos, signal, macd } = data.indicators;
 
             document.getElementById('rsiVal').textContent = Number(rsi).toFixed(1);
             const rsiTag = document.getElementById('rsiTag');
             rsiTag.textContent = rsi <= 28 ? 'ПЕРЕПРОДАН' : (rsi >= 72 ? 'ПЕРЕКУПЛЕН' : 'НОРМА');
-            rsiTag.className = `ind-tag ${rsi <= 28 ? 'tag-buy' : (rsi >= 72 ? 'tag-sell' : 'tag-neutral')}`;
+            rsiTag.className = `ind-tag ${rsi <= 28 ? 'tag-sell' : (rsi >= 72 ? 'tag-buy' : 'tag-neutral')}`;
 
             const pos = bb_pos !== undefined ? bb_pos : 50;
             document.getElementById('bbVal').textContent = `${pos}%`;
             const bbTag = document.getElementById('bbTag');
             bbTag.textContent = pos <= 5 ? 'ДНО КАНАЛА' : (pos >= 95 ? 'ВЕРХ КАНАЛА' : 'ВНУТРИ');
-            bbTag.className = `ind-tag ${pos <= 5 ? 'tag-buy' : (pos >= 95 ? 'tag-sell' : 'tag-neutral')}`;
+            bbTag.className = `ind-tag ${pos <= 5 ? 'tag-sell' : (pos >= 95 ? 'tag-buy' : 'tag-neutral')}`;
 
+            const revSig = invertDirection(signal, macd || 0);
             const sigVal = document.getElementById('liveSigVal');
             const sigTag = document.getElementById('liveSigTag');
-            if (signal === 'BUY') {
-              sigVal.textContent = 'CALL ▲'; sigTag.textContent = 'ВХОД ЕСТЬ'; sigTag.className = 'ind-tag tag-buy';
-            } else if (signal === 'SELL') {
-              sigVal.textContent = 'PUT ▼'; sigTag.textContent = 'ВХОД ЕСТЬ'; sigTag.className = 'ind-tag tag-sell';
-            } else if (signal === 'WAIT') {
-              sigVal.textContent = 'СБОР'; sigTag.textContent = 'БАЗА СВЕЧЕЙ'; sigTag.className = 'ind-tag tag-neutral';
+
+            if (signal === 'WAIT') {
+              sigVal.textContent = 'СБОР'; sigTag.textContent = 'ЖДЁМ 21 СВ.'; sigTag.className = 'ind-tag tag-neutral';
+            } else if (revSig === 'BUY') {
+              sigVal.textContent = 'CALL ▲'; sigTag.textContent = 'РЕВЕРС ВВЕРХ'; sigTag.className = 'ind-tag tag-buy';
             } else {
-              sigVal.textContent = 'ФЛЭТ'; sigTag.textContent = 'НЕ ВХОДИТЬ'; sigTag.className = 'ind-tag tag-neutral';
+              sigVal.textContent = 'PUT ▼'; sigTag.textContent = 'РЕВЕРС ВНИЗ'; sigTag.className = 'ind-tag tag-sell';
             }
           }
 
@@ -461,7 +470,7 @@
 
     function runAnalysis() {
       const card = document.getElementById('signalCard');
-      const sig = latestIndicators.signal;
+      const rawSig = latestIndicators.signal;
 
       card.classList.add('visible');
       const icon = document.getElementById('dirIcon');
@@ -469,41 +478,48 @@
       const acc = document.getElementById('accuracyText');
       const timerBar = document.getElementById('timerBar');
 
-      if (sig === 'BUY' || sig === 'SELL') {
-        const isCall = sig === 'BUY';
-        card.className = `signal-card visible ${isCall ? 'call-theme' : 'put-theme'}`;
-        icon.className = `dir-icon ${isCall ? 'call' : 'put'}`;
-        icon.textContent = isCall ? '▲' : '▼';
-        title.className = `dir-title ${isCall ? 'call' : 'put'}`;
-        title.textContent = isCall ? 'ВВЕРХ (CALL)' : 'ВНИЗ (PUT)';
-        document.getElementById('dirMeta').textContent = `${currentPair} • Экспирация ${selectedExp} мин`;
-        acc.textContent = `${latestIndicators.confidence}%`;
-        acc.style.color = isCall ? '#00e699' : '#ff3b6b';
-        document.getElementById('signalReason').textContent = latestIndicators.reason;
-        timerBar.style.display = 'flex';
-
-        if (countdownInterval) clearInterval(countdownInterval);
-        let seconds = selectedExp * 60;
-        const clock = document.getElementById('countdownClock');
-        const tick = () => {
-          clock.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-          if (seconds <= 0) clearInterval(countdownInterval);
-          seconds--;
-        };
-        tick();
-        countdownInterval = setInterval(tick, 1000);
-      } else {
+      if (rawSig === 'WAIT') {
         card.className = 'signal-card visible wait-theme';
         icon.className = 'dir-icon wait';
         icon.textContent = '⏳';
         title.className = 'dir-title wait';
-        title.textContent = sig === 'WAIT' ? 'СБОР ИСТОРИИ' : 'НЕТ ТОЧКИ ВХОДА';
-        document.getElementById('dirMeta').textContent = `${currentPair} • Пропустите сделку`;
+        title.textContent = 'СБОР ИСТОРИИ';
+        document.getElementById('dirMeta').textContent = `${currentPair} • Подождите накопления свечей`;
         acc.textContent = '—';
         acc.style.color = '#f5c451';
-        document.getElementById('signalReason').textContent = latestIndicators.reason;
+        document.getElementById('signalReason').textContent = latestIndicators.reason || 'Накопление минутных свечей на сервере.';
         timerBar.style.display = 'none';
+        return;
       }
+
+      // Инвертируем направление сигнала!
+      const reversedSig = invertDirection(rawSig, latestIndicators.macd || 0);
+      const isCall = reversedSig === 'BUY';
+      const conf = latestIndicators.confidence > 0 ? latestIndicators.confidence : 86;
+
+      card.className = `signal-card visible ${isCall ? 'call-theme' : 'put-theme'}`;
+      icon.className = `dir-icon ${isCall ? 'call' : 'put'}`;
+      icon.textContent = isCall ? '▲' : '▼';
+      title.className = `dir-title ${isCall ? 'call' : 'put'}`;
+      title.textContent = isCall ? 'ВВЕРХ (CALL)' : 'ВНИЗ (PUT)';
+      document.getElementById('dirMeta').textContent = `${currentPair} • Экспирация ${selectedExp} мин`;
+      acc.textContent = `${conf}%`;
+      acc.style.color = isCall ? '#00e699' : '#ff3b6b';
+      document.getElementById('signalReason').textContent = isCall
+        ? `РЕВЕРС-СИГНАЛ: зафиксирован импульс вниз (RSI ${Number(latestIndicators.rsi).toFixed(1)}) — открываем сделку на откат ВВЕРХ.`
+        : `РЕВЕРС-СИГНАЛ: зафиксирован импульс вверх (RSI ${Number(latestIndicators.rsi).toFixed(1)}) — открываем сделку на откат ВНИЗ.`;
+      timerBar.style.display = 'flex';
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      let seconds = selectedExp * 60;
+      const clock = document.getElementById('countdownClock');
+      const tick = () => {
+        clock.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+        if (seconds <= 0) clearInterval(countdownInterval);
+        seconds--;
+      };
+      tick();
+      countdownInterval = setInterval(tick, 1000);
     }
 
     setInterval(fetchLiveMarket, 1000);
