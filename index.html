@@ -610,14 +610,33 @@
     function drawCandles(candles) {
       const canvas = document.getElementById("chart");
       const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
+      const dpr = window.devicePixelRatio || 1;
+      const rectW = canvas.clientWidth || 440;
+      const rectH = 170;
+      if (canvas.width !== rectW * dpr || canvas.height !== rectH * dpr) {
+        canvas.width = rectW * dpr;
+        canvas.height = rectH * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rectW;
+      const h = rectH;
       ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        const yGrid = (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, yGrid);
+        ctx.lineTo(w, yGrid);
+        ctx.stroke();
+      }
 
       if (!candles || candles.length === 0) {
         ctx.fillStyle = "#8a99b8";
         ctx.font = "13px sans-serif";
-        ctx.fillText("Нет свечей по выбранной паре и ТФ", 16, h / 2);
+        ctx.fillText("Ожидание свечей...", 16, h / 2);
         return;
       }
 
@@ -625,30 +644,31 @@
       const ema9All = calcEmaJs(allCloses, 9);
       const ema21All = calcEmaJs(allCloses, 21);
 
-      const visibleCount = Math.min(36, candles.length);
+      const maxSlots = 32;
+      const visibleCount = Math.min(maxSlots, candles.length);
       const startIdx = candles.length - visibleCount;
       const slice = candles.slice(startIdx);
       const ema9Slice = ema9All.slice(startIdx);
       const ema21Slice = ema21All.slice(startIdx);
 
-      const minL = Math.min(
-        ...slice.map((c) => c.low),
-        ...ema9Slice,
-        ...ema21Slice
-      );
-      const maxH = Math.max(
-        ...slice.map((c) => c.high),
-        ...ema9Slice,
-        ...ema21Slice
-      );
-      const span = Math.max(maxH - minL, 1e-6);
-      const pad = 14;
-      const plotH = h - pad * 2;
-      const stepX = (w - 20) / slice.length;
-      const candleW = Math.max(3, Math.min(10, stepX * 0.62));
+      const minL = Math.min(...slice.map((c) => c.low), ...ema9Slice, ...ema21Slice);
+      const maxH = Math.max(...slice.map((c) => c.high), ...ema9Slice, ...ema21Slice);
+      const rawSpan = Math.max(maxH - minL, 1e-6);
+      const minPadded = minL - rawSpan * 0.12;
+      const maxPadded = maxH + rawSpan * 0.12;
+      const span = maxPadded - minPadded;
 
-      const toX = (idx) => 10 + idx * stepX + stepX / 2;
-      const toY = (val) => pad + (1 - (val - minL) / span) * plotH;
+      const rightPad = 56;
+      const leftPad = 10;
+      const topPad = 12;
+      const plotH = h - topPad * 2;
+      const plotW = w - leftPad - rightPad;
+
+      const stepX = plotW / maxSlots;
+      const candleW = Math.max(4, Math.min(9, stepX * 0.62));
+
+      const toX = (idx) => leftPad + idx * stepX + stepX / 2;
+      const toY = (val) => topPad + (1 - (val - minPadded) / span) * plotH;
 
       slice.forEach((c, idx) => {
         const x = toX(idx);
@@ -656,7 +676,7 @@
         const color = isUp ? "#16c784" : "#ea3943";
 
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(x, toY(c.high));
         ctx.lineTo(x, toY(c.low));
@@ -673,7 +693,7 @@
 
       if (ema9Slice.length > 1) {
         ctx.strokeStyle = "#ffcf54";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ema9Slice.forEach((val, idx) => {
           const x = toX(idx);
@@ -686,7 +706,7 @@
 
       if (ema21Slice.length > 1) {
         ctx.strokeStyle = "#4da3ff";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ema21Slice.forEach((val, idx) => {
           const x = toX(idx);
@@ -696,6 +716,22 @@
         });
         ctx.stroke();
       }
+
+      const lastClose = slice[slice.length - 1].close;
+      const yLast = toY(lastClose);
+      ctx.strokeStyle = "rgba(245, 183, 39, 0.35)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(leftPad, yLast);
+      ctx.lineTo(w - rightPad, yLast);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#f5b727";
+      ctx.fillRect(w - rightPad + 2, yLast - 9, rightPad - 4, 18);
+      ctx.fillStyle = "#120d02";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText(Number(lastClose).toFixed(5), w - rightPad + 5, yLast + 3.5);
     }
 
     async function fetchMarket(animateButton = false) {
@@ -734,7 +770,7 @@
         const adx = ind.adx ?? 0;
         const stoch = ind.stoch ?? 50;
         const sig = ind.signal || "WAIT";
-        const realExp = ind.exp || expMin;
+        const realExp = (currentStrategy === "scalp" && currentTf === 60) ? 1 : (ind.exp || expMin);
 
         document.getElementById("adxVal").textContent = Number(adx).toFixed(1);
         document.getElementById("adxTag").textContent = adx >= 20 ? "ИМПУЛЬС" : "СЛАБЫЙ / ФЛЭТ";
