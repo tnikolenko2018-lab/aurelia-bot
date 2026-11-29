@@ -373,7 +373,19 @@
       justify-content: center;
       gap: 7px;
       box-shadow: 0 6px 18px rgba(245, 183, 39, 0.22);
-      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .check-btn.buy-mode {
+      background: linear-gradient(135deg, #28e099, #0fa96e);
+      color: #04170f;
+      box-shadow: 0 8px 24px rgba(22, 199, 132, 0.42);
+    }
+
+    .check-btn.sell-mode {
+      background: linear-gradient(135deg, #ff5c66, #d62833);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(234, 57, 67, 0.45);
     }
 
     .check-btn:hover {
@@ -383,7 +395,6 @@
     .check-btn:active {
       transform: scale(0.97);
       filter: brightness(0.92);
-      box-shadow: 0 3px 10px rgba(245, 183, 39, 0.2);
     }
 
     .check-btn.loading {
@@ -401,7 +412,19 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: clamp(8px, 1.1vh, 11px) clamp(10px, 2.2vw, 12px);
-      transition: border-color 0.2s ease, transform 0.15s ease;
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .status-card.buy-card {
+      border-color: rgba(22, 199, 132, 0.75);
+      background: linear-gradient(180deg, rgba(22, 199, 132, 0.14), var(--card));
+      box-shadow: 0 0 22px rgba(22, 199, 132, 0.22);
+    }
+
+    .status-card.sell-card {
+      border-color: rgba(234, 57, 67, 0.8);
+      background: linear-gradient(180deg, rgba(234, 57, 67, 0.16), var(--card));
+      box-shadow: 0 0 22px rgba(234, 57, 67, 0.25);
     }
 
     .status-card.flash {
@@ -418,22 +441,25 @@
     }
 
     .signal-pill {
-      padding: 3px 9px;
+      padding: 5px 13px;
       border-radius: 999px;
-      font-size: clamp(10px, 1.3vh, 11px);
-      font-weight: 800;
+      font-size: clamp(12px, 1.55vh, 13.5px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
       background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
     }
 
     .signal-pill.buy {
-      background: rgba(22, 199, 132, 0.18);
-      color: var(--green);
+      background: #16c784;
+      color: #04170f;
+      box-shadow: 0 0 14px rgba(22, 199, 132, 0.65);
     }
 
     .signal-pill.sell {
-      background: rgba(234, 57, 67, 0.18);
-      color: #ff6b72;
+      background: #ff4752;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(234, 57, 67, 0.7);
     }
 
     .status-sub {
@@ -808,15 +834,25 @@
         const realExp = (currentStrategy === "scalp" && currentTf === 60) ? 1 : (ind.exp || expMin);
 
         document.getElementById("adxVal").textContent = Number(adx).toFixed(1);
-        document.getElementById("adxTag").textContent = adx >= 20 ? "ИМПУЛЬС" : "СЛАБЫЙ / ФЛЭТ";
+        document.getElementById("adxTag").textContent = adx >= 18 ? "ИМПУЛЬС" : "СЛАБЫЙ / ФЛЭТ";
         document.getElementById("stochVal").textContent = `${Math.round(stoch)}%`;
         document.getElementById("stochTag").textContent = stoch >= 60 ? "ВЕРХ" : (stoch <= 40 ? "НИЗ" : "ЗОНА");
         document.getElementById("expVal").textContent = `${realExp} МИН`;
         document.getElementById("expInfo").textContent = `Вход: ${realExp} мин`;
 
         const pill = document.getElementById("signalPill");
-        pill.textContent = sig;
+        pill.textContent = sig === "BUY" ? "▲ BUY" : (sig === "SELL" ? "▼ SELL" : sig);
         pill.className = "signal-pill" + (sig === "BUY" ? " buy" : sig === "SELL" ? " sell" : "");
+
+        statusCard.classList.remove("buy-card", "sell-card");
+        checkBtn.classList.remove("buy-mode", "sell-mode");
+        if (sig === "BUY") {
+          statusCard.classList.add("buy-card");
+          checkBtn.classList.add("buy-mode");
+        } else if (sig === "SELL") {
+          statusCard.classList.add("sell-card");
+          checkBtn.classList.add("sell-mode");
+        }
 
         document.getElementById("statusTitle").textContent =
           currentStrategy === "scalp" ? `СКАЛЬП ТФ ${tfLabel}` : `${currentStrategy.toUpperCase()} ТФ ${tfLabel}`;
