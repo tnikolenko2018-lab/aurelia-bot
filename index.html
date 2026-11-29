@@ -199,6 +199,23 @@
       font-size: 12px;
       color: var(--muted);
       margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .ema-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ema9-dot {
+      color: #ffcf54;
+    }
+
+    .ema21-dot {
+      color: #4da3ff;
     }
 
     canvas#chart {
@@ -474,7 +491,11 @@
     <div class="chart-card">
       <div class="chart-top">
         <span id="chartInfo">ТФ 1М • Свечей: 0</span>
-        <span id="expInfo">Вход: 1 мин</span>
+        <div class="ema-legend">
+          <span class="ema9-dot">— EMA9</span>
+          <span class="ema21-dot">— EMA21</span>
+          <span id="expInfo">Вход: 1 мин</span>
+        </div>
       </div>
       <canvas id="chart" width="440" height="170"></canvas>
     </div>
@@ -576,6 +597,16 @@
       fetchMarket(true);
     });
 
+    function calcEmaJs(values, period) {
+      if (!values || !values.length) return [];
+      const k = 2 / (period + 1);
+      const out = [values[0]];
+      for (let i = 1; i < values.length; i++) {
+        out.push(values[i] * k + out[i - 1] * (1 - k));
+      }
+      return out;
+    }
+
     function drawCandles(candles) {
       const canvas = document.getElementById("chart");
       const ctx = canvas.getContext("2d");
@@ -590,19 +621,37 @@
         return;
       }
 
-      const slice = candles.slice(-36);
-      const minL = Math.min(...slice.map((c) => c.low));
-      const maxH = Math.max(...slice.map((c) => c.high));
+      const allCloses = candles.map((c) => c.close);
+      const ema9All = calcEmaJs(allCloses, 9);
+      const ema21All = calcEmaJs(allCloses, 21);
+
+      const visibleCount = Math.min(36, candles.length);
+      const startIdx = candles.length - visibleCount;
+      const slice = candles.slice(startIdx);
+      const ema9Slice = ema9All.slice(startIdx);
+      const ema21Slice = ema21All.slice(startIdx);
+
+      const minL = Math.min(
+        ...slice.map((c) => c.low),
+        ...ema9Slice,
+        ...ema21Slice
+      );
+      const maxH = Math.max(
+        ...slice.map((c) => c.high),
+        ...ema9Slice,
+        ...ema21Slice
+      );
       const span = Math.max(maxH - minL, 1e-6);
       const pad = 14;
       const plotH = h - pad * 2;
       const stepX = (w - 20) / slice.length;
       const candleW = Math.max(3, Math.min(10, stepX * 0.62));
 
+      const toX = (idx) => 10 + idx * stepX + stepX / 2;
       const toY = (val) => pad + (1 - (val - minL) / span) * plotH;
 
       slice.forEach((c, idx) => {
-        const x = 10 + idx * stepX + stepX / 2;
+        const x = toX(idx);
         const isUp = c.close >= c.open;
         const color = isUp ? "#16c784" : "#ea3943";
 
@@ -621,6 +670,32 @@
         ctx.fillStyle = color;
         ctx.fillRect(x - candleW / 2, top, candleW, height);
       });
+
+      if (ema9Slice.length > 1) {
+        ctx.strokeStyle = "#ffcf54";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ema9Slice.forEach((val, idx) => {
+          const x = toX(idx);
+          const y = toY(val);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      if (ema21Slice.length > 1) {
+        ctx.strokeStyle = "#4da3ff";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ema21Slice.forEach((val, idx) => {
+          const x = toX(idx);
+          const y = toY(val);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
     }
 
     async function fetchMarket(animateButton = false) {
