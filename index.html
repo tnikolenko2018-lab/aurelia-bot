@@ -35,13 +35,16 @@
     }
 
     .app {
+      display: none;
       width: 100%;
       min-height: 100dvh;
       padding: 12px 14px 32px;
-      display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+    }
+    .app.unlocked {
+      display: flex;
     }
 
     .header {
@@ -277,10 +280,56 @@
       font-size: 12px; color: var(--muted);
     }
     .res-clock { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--gold); }
+
+    .gate-screen {
+      position: fixed;
+      inset: 0;
+      background: #07090f;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .gate-screen.hidden {
+      display: none;
+    }
+    .gate-box {
+      width: 100%;
+      max-width: 360px;
+      background: #131826;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      color: #f4f6fb;
+    }
+    .gate-title { font-size: 17px; font-weight: 800; color: #f5c451; margin-bottom: 8px; }
+    .gate-text { font-size: 12.5px; color: #848ea6; line-height: 1.5; }
+    .gate-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f7ce68 0%, #d99b26 100%);
+      color: #07090f;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="gate-screen" id="gateScreen">
+    <div class="gate-box">
+      <div class="gate-title" id="gateTitle">AURELIA AI • ПРОВЕРКА ДОСТУПА</div>
+      <div class="gate-text" id="gateText">Проверяем активацию вашего аккаунта...</div>
+      <button class="gate-btn" id="gateRetryBtn" onclick="verifyUserAccess()">Проверить доступ ещё раз</button>
+    </div>
+  </div>
+
+  <div class="app" id="mainApp">
     <div class="header">
       <div class="brand">
         <div class="logo-icon">
@@ -407,7 +456,46 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor('#07090f');
     }
 
-    let strategy = 'trend', tf = 30, exp = 2, pair = 'EUR/USD-OTC', dec = 5, candles = [], ind = { signal: 'WAIT', confidence: 0, reason: '' }, tmr = null;
+    let strategy = 'trend', tf = 30, exp = 2, pair = 'EUR/USD-OTC', dec = 5, candles = [], ind = { signal: 'WAIT', confidence: 0, reason: '' }, tmr = null, loopTimer = null, isUnlocked = false;
+
+    function blockAccess(title, text) {
+      isUnlocked = false;
+      if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+      document.getElementById('mainApp').classList.remove('unlocked');
+      document.getElementById('gateTitle').textContent = title;
+      document.getElementById('gateText').textContent = text;
+      document.getElementById('gateScreen').classList.remove('hidden');
+    }
+
+    function unlockTerminal() {
+      isUnlocked = true;
+      document.getElementById('gateScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.add('unlocked');
+      updateLabels();
+      load();
+      if (!loopTimer) loopTimer = setInterval(load, 1000);
+    }
+
+    async function verifyUserAccess() {
+      const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? Number(tg.initDataUnsafe.user.id) : 0;
+      if (!uid) {
+        blockAccess('ДОСТУП ЗАКРЫТ', 'Прямой вход по ссылке отключён. Откройте бота в Telegram, нажмите /start и активируйте одноразовый код.');
+        return;
+      }
+      document.getElementById('gateTitle').textContent = 'AURELIA AI • ПРОВЕРКА ДОСТУПА';
+      document.getElementById('gateText').textContent = 'Проверяем активацию вашего аккаунта на сервере...';
+      try {
+        const r = await fetch(`${API}/api/check-access?user_id=${uid}&_t=${Date.now()}`, { cache: 'no-store' });
+        const d = await r.json();
+        if (d && d.allowed === true) {
+          unlockTerminal();
+        } else {
+          blockAccess('КОД НЕ АКТИВИРОВАН', 'Ваш аккаунт ещё не активирован. Откройте чат с ботом, нажмите /start и отправьте одноразовый код доступа.');
+        }
+      } catch (e) {
+        blockAccess('СЕРВЕР ЗАПУСКАЕТСЯ', 'Не удалось проверить доступ. Подождите несколько секунд и нажмите кнопку проверки.');
+      }
+    }
 
     function getExpFor(t) {
       return { 30: 2, 60: 3, 120: 5, 300: 15 }[t] || 2;
@@ -439,6 +527,7 @@
     }
 
     function setStrategy(newSt) {
+      if (!isUnlocked) return;
       strategy = newSt;
       document.getElementById('stTrend').classList.toggle('active', newSt === 'trend');
       document.getElementById('stExt').classList.toggle('active', newSt === 'extremes');
@@ -447,6 +536,7 @@
     }
 
     function setTf(newTf) {
+      if (!isUnlocked) return;
       tf = newTf;
       document.querySelectorAll('.tf-btn').forEach(x => x.classList.remove('active'));
       document.getElementById('p' + newTf).classList.add('active');
@@ -454,12 +544,14 @@
     }
 
     function onPair() {
+      if (!isUnlocked) return;
       const s = document.getElementById('pair');
       pair = s.value; dec = +s.options[s.selectedIndex].dataset.d || 5;
       candles = []; document.getElementById('pr').textContent = '...'; load();
     }
 
     async function scanAll() {
+      if (!isUnlocked) return;
       const b = document.getElementById('scanBtn');
       b.textContent = `⏳ Сканирую ТФ ${tfName(tf)}...`;
       try {
@@ -476,6 +568,7 @@
     }
 
     async function load() {
+      if (!isUnlocked) return;
       try {
         const r = await fetch(`${API}/api/market?symbol=${encodeURIComponent(pair)}&tf=${tf}&strategy=${strategy}&_t=${Date.now()}`, { cache: 'no-store' });
         const d = await r.json();
@@ -562,6 +655,7 @@
     }
 
     function showSig() {
+      if (!isUnlocked) return;
       const c = document.getElementById('sigCard'), d = document.getElementById('sDir'), a = document.getElementById('sAcc'), tb = document.getElementById('tBar');
       c.classList.add('show');
       if (ind.signal === 'BUY' || ind.signal === 'SELL') {
@@ -587,7 +681,7 @@
       }
     }
 
-    updateLabels(); setInterval(load, 1000); load();
+    verifyUserAccess();
   </script>
 </body>
 </html>
