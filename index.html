@@ -288,7 +288,7 @@
         </div>
         <div>
           <div class="brand-title">AURELIA AI</div>
-          <div class="brand-sub">Triple Strategy SMC v11.0</div>
+          <div class="brand-sub">Triple Strategy ADX+SMC v12.0</div>
         </div>
       </div>
       <div class="status-pill" id="st">
@@ -299,12 +299,12 @@
 
     <div class="strat-grid">
       <div class="strat-card active" id="stTrend" onclick="setStrategy('trend')">
-        <div class="strat-name">📈 EMA+MACD</div>
-        <div class="strat-desc">Пробой BB</div>
+        <div class="strat-name">📈 ТРЕНД + ADX</div>
+        <div class="strat-desc">Stoch+MACD+BB</div>
       </div>
       <div class="strat-card" id="stExt" onclick="setStrategy('extremes')">
         <div class="strat-name">🎯 ВЕРХИ/НИЗЫ</div>
-        <div class="strat-desc">RSI+Stoch</div>
+        <div class="strat-desc">RSI+Stoch+MACD</div>
       </div>
       <div class="strat-card" id="stSmc" onclick="setStrategy('smc')">
         <div class="strat-name">🏦 SMART MONEY</div>
@@ -313,7 +313,7 @@
     </div>
 
     <div class="panel">
-      <button class="scan-btn" id="scanBtn" onclick="scanAll()">🔍 Сканер 14 пар • ТФ 30С (вход 3М)</button>
+      <button class="scan-btn" id="scanBtn" onclick="scanAll()">🔍 Сканер 14 пар • ТФ 30С (вход 2М)</button>
 
       <div class="asset-row">
         <div class="select-box">
@@ -352,18 +352,18 @@
 
       <div class="metrics">
         <div class="metric-card">
-          <span class="m-label" id="lbl1">EMA (9/21)</span>
-          <span class="m-val" id="val1">ФЛЭТ</span>
+          <span class="m-label" id="lbl1">ADX (14)</span>
+          <span class="m-val" id="val1">0.0</span>
           <span class="m-badge" id="tag1">ФИЛЬТР</span>
         </div>
         <div class="metric-card">
-          <span class="m-label" id="lbl2">MACD (0)</span>
-          <span class="m-val" id="val2">0.0</span>
+          <span class="m-label" id="lbl2">STOCH (5)</span>
+          <span class="m-val" id="val2">50%</span>
           <span class="m-badge" id="tag2">ОЖИДАНИЕ</span>
         </div>
         <div class="metric-card">
           <span class="m-label">ВХОД НА</span>
-          <span class="m-val" id="val3">3 МИН</span>
+          <span class="m-val" id="val3">2 МИН</span>
           <span class="m-badge" id="tag3">ЖДЁМ</span>
         </div>
       </div>
@@ -371,28 +371,28 @@
       <div class="tf-wrap">
         <span class="tf-label">Таймфрейм анализа и время отработки:</span>
         <div class="tf-group">
-          <button class="tf-btn active" id="p30" onclick="setTf(30)">30С→3М</button>
-          <button class="tf-btn" id="p60" onclick="setTf(60)">1М→5М</button>
+          <button class="tf-btn active" id="p30" onclick="setTf(30)">30С→2М</button>
+          <button class="tf-btn" id="p60" onclick="setTf(60)">1М→3М</button>
           <button class="tf-btn" id="p120" onclick="setTf(120)">2М→5М</button>
           <button class="tf-btn" id="p300" onclick="setTf(300)">5М→15М</button>
         </div>
       </div>
 
-      <button class="action-btn" id="mainBtn" onclick="showSig()">⚡ Проверить вход на 3 мин</button>
+      <button class="action-btn" id="mainBtn" onclick="showSig()">⚡ Проверить вход на 2 мин</button>
     </div>
 
     <div class="result-card" id="sigCard">
       <div class="res-head">
         <div>
           <div class="res-title" id="sDir">ВВЕРХ (CALL)</div>
-          <div class="res-sub" id="sMeta">EUR/USD-OTC • Вход на 3 мин</div>
+          <div class="res-sub" id="sMeta">EUR/USD-OTC • Вход на 2 мин</div>
         </div>
         <div class="res-acc" id="sAcc">91%</div>
       </div>
       <div class="res-desc" id="sReas"></div>
       <div class="res-timer" id="tBar">
         <span>До закрытия сделки:</span>
-        <span class="res-clock" id="clk">03:00</span>
+        <span class="res-clock" id="clk">02:00</span>
       </div>
     </div>
   </div>
@@ -407,21 +407,21 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor('#07090f');
     }
 
-    let strategy = 'trend', tf = 30, exp = 3, pair = 'EUR/USD-OTC', dec = 5, candles = [], ind = { signal: 'WAIT', confidence: 0, reason: '' }, tmr = null;
+    let strategy = 'trend', tf = 30, exp = 2, pair = 'EUR/USD-OTC', dec = 5, candles = [], ind = { signal: 'WAIT', confidence: 0, reason: '' }, tmr = null;
 
-    function getExpFor(st, t) {
-      if (t === 300) return 15;
-      if (st === 'extremes') return (t === 30 || t === 60) ? 3 : 5;
-      return (t === 30) ? 3 : 5;
+    function getExpFor(t) {
+      return { 30: 2, 60: 3, 120: 5, 300: 15 }[t] || 2;
     }
-    function tfName(t) { return t === 30 ? '30С' : (t === 60 ? '1М' : (t === 120 ? '2М' : '5М')); }
+    function tfName(t) {
+      return { 30: '30С', 60: '1М', 120: '2М', 300: '5М' }[t] || '30С';
+    }
 
     function updateLabels() {
-      exp = getExpFor(strategy, tf);
-      document.getElementById('p30').textContent = `30С→${getExpFor(strategy, 30)}М`;
-      document.getElementById('p60').textContent = `1М→${getExpFor(strategy, 60)}М`;
-      document.getElementById('p120').textContent = `2М→${getExpFor(strategy, 120)}М`;
-      document.getElementById('p300').textContent = `5М→15М`;
+      exp = getExpFor(tf);
+      document.getElementById('p30').textContent = '30С→2М';
+      document.getElementById('p60').textContent = '1М→3М';
+      document.getElementById('p120').textContent = '2М→5М';
+      document.getElementById('p300').textContent = '5М→15М';
       document.getElementById('scanBtn').textContent = `🔍 Сканер 14 пар • ТФ ${tfName(tf)} (вход ${exp}М)`;
       document.getElementById('mainBtn').textContent = `⚡ Проверить вход на ${exp} мин`;
       document.getElementById('val3').textContent = `${exp} МИН`;
@@ -433,8 +433,8 @@
         document.getElementById('lbl1').textContent = 'ЗОНА SMC';
         document.getElementById('lbl2').textContent = 'SWEEP (ЛИКВ.)';
       } else {
-        document.getElementById('lbl1').textContent = 'EMA (9/21)';
-        document.getElementById('lbl2').textContent = 'MACD (0)';
+        document.getElementById('lbl1').textContent = 'ADX (14)';
+        document.getElementById('lbl2').textContent = 'STOCH (5)';
       }
     }
 
@@ -500,11 +500,11 @@
             const v2 = document.getElementById('val2'), t2 = document.getElementById('tag2');
             if (strategy === 'extremes') {
               v1.textContent = (+ind.rsi).toFixed(1);
-              t1.textContent = ind.rsi >= 70 ? 'ВЕРХ (PUT)' : (ind.rsi <= 30 ? 'НИЗ (CALL)' : 'НОРМА');
-              t1.className = `m-badge ${ind.rsi >= 70 ? 'sell' : (ind.rsi <= 30 ? 'buy' : '')}`;
+              t1.textContent = ind.rsi >= 68 ? 'ВЕРХ (PUT)' : (ind.rsi <= 32 ? 'НИЗ (CALL)' : 'НОРМА');
+              t1.className = `m-badge ${ind.rsi >= 68 ? 'sell' : (ind.rsi <= 32 ? 'buy' : '')}`;
               v2.textContent = `${(+ind.stoch).toFixed(0)}%`;
-              t2.textContent = ind.stoch >= 78 ? 'ВЕРХ (PUT)' : (ind.stoch <= 22 ? 'НИЗ (CALL)' : 'СЕРЕДИНА');
-              t2.className = `m-badge ${ind.stoch >= 78 ? 'sell' : (ind.stoch <= 22 ? 'buy' : '')}`;
+              t2.textContent = ind.stoch >= 75 ? 'ВЕРХ (PUT)' : (ind.stoch <= 25 ? 'НИЗ (CALL)' : 'СЕРЕДИНА');
+              t2.className = `m-badge ${ind.stoch >= 75 ? 'sell' : (ind.stoch <= 25 ? 'buy' : '')}`;
             } else if (strategy === 'smc') {
               v1.textContent = ind.smc_zone || 'ДИАПАЗОН';
               t1.textContent = ind.signal === 'BUY' ? 'СНИЗУ ↑' : (ind.signal === 'SELL' ? 'СВЕРХУ ↓' : 'ПОИСК');
@@ -513,18 +513,20 @@
               t2.textContent = ind.smc_sweep === 'ДА' ? 'ВЫНОС СТОПОВ' : 'ЧИСТО';
               t2.className = `m-badge ${ind.smc_sweep === 'ДА' ? (ind.signal === 'BUY' ? 'buy' : 'sell') : ''}`;
             } else {
-              v1.textContent = ind.trend === 'UP' ? 'РОСТ ↑' : (ind.trend === 'DOWN' ? 'ПАДЕНИЕ ↓' : 'ФЛЭТ');
-              t1.textContent = ind.trend === 'UP' ? 'EMA ВВЕРХ' : (ind.trend === 'DOWN' ? 'EMA ВНИЗ' : 'ФИЛЬТР');
-              t1.className = `m-badge ${ind.trend === 'UP' ? 'buy' : (ind.trend === 'DOWN' ? 'sell' : '')}`;
-              const mVal = +ind.metric;
-              v2.textContent = (mVal >= 0 ? '+' : '') + mVal.toFixed(1);
-              t2.textContent = mVal > 0 ? 'ВЫШЕ 0 ↑' : (mVal < 0 ? 'НИЖЕ 0 ↓' : 'НОЛЬ');
-              t2.className = `m-badge ${mVal > 0 ? 'buy' : (mVal < 0 ? 'sell' : '')}`;
+              const adxVal = +(ind.adx || 0);
+              v1.textContent = adxVal.toFixed(1);
+              t1.textContent = adxVal >= 22 ? 'ТРЕНД СИЛЬНЫЙ' : 'СЛАБЫЙ / ФЛЭТ';
+              t1.className = `m-badge ${adxVal >= 22 ? (ind.trend === 'UP' ? 'buy' : (ind.trend === 'DOWN' ? 'sell' : '')) : ''}`;
+
+              const stVal = +(ind.stoch || 50);
+              v2.textContent = `${stVal.toFixed(0)}%`;
+              t2.textContent = stVal >= 50 ? 'РАСТЁТ ↑' : 'ПАДАЕТ ↓';
+              t2.className = `m-badge ${stVal >= 50 ? 'buy' : 'sell'}`;
             }
             const v3 = document.getElementById('val3'), t3 = document.getElementById('tag3');
             if (ind.signal === 'BUY') { v3.textContent = `${exp}М CALL ▲`; t3.textContent = 'СИГНАЛ'; t3.className = 'm-badge buy'; }
             else if (ind.signal === 'SELL') { v3.textContent = `${exp}М PUT ▼`; t3.textContent = 'СИГНАЛ'; t3.className = 'm-badge sell'; }
-            else { v3.textContent = `${exp} МИН`; t3.textContent = ind.signal === 'WAIT' ? 'СБОР' : 'ЖДЁМ'; t3.className = 'm-badge'; }
+            else { v3.textContent = `${exp} МИН`; t3.textContent = ind.signal === 'WAIT' ? 'СБОР' : 'ФИЛЬТР'; t3.className = 'm-badge'; }
           }
           draw();
         } else { stTxt.textContent = 'ЗАКРЫТ'; st.classList.remove('live'); document.getElementById('pr').textContent = 'Закрыт'; }
@@ -567,7 +569,7 @@
         c.className = `result-card show ${up ? 'call' : 'put'}`;
         d.className = `res-title ${up ? 'call' : 'put'}`;
         d.textContent = up ? `▲ ВВЕРХ (CALL) • ${exp} МИН` : `▼ ВНИЗ (PUT) • ${exp} МИН`;
-        const stName = strategy === 'extremes' ? 'Верхи/Низы' : (strategy === 'smc' ? 'Smart Money' : 'EMA+MACD+BB');
+        const stName = strategy === 'extremes' ? 'Верхи/Низы' : (strategy === 'smc' ? 'Smart Money' : 'Тренд + ADX');
         document.getElementById('sMeta').textContent = `${pair} • ТФ ${tfName(tf)} (${stName})`;
         a.textContent = `${ind.confidence}%`; a.style.color = up ? '#00e699' : '#ff3b6b';
         document.getElementById('sReas').textContent = ind.reason; tb.style.display = 'flex';
@@ -577,8 +579,8 @@
         tick(); tmr = setInterval(tick, 1000);
       } else {
         c.className = 'result-card show'; d.className = 'res-title wait';
-        d.textContent = ind.signal === 'WAIT' ? `⏳ СБОР ТФ ${tfName(tf)}` : `🛡️ ЖДЁМ СИГНАЛ`;
-        document.getElementById('sMeta').textContent = `${pair} • Фильтр защищает от входа`;
+        d.textContent = ind.signal === 'WAIT' ? `⏳ СБОР ТФ ${tfName(tf)}` : `🛡️ ФИЛЬТР ОТ ЛОЖНОГО ПРОБОЯ`;
+        document.getElementById('sMeta').textContent = `${pair} • Ждём подтверждения всех индикаторов`;
         a.textContent = '—'; a.style.color = '#f5c451';
         document.getElementById('sReas').textContent = ind.reason || 'Ожидание условий стратегии.';
         tb.style.display = 'none';
