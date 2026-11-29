@@ -2,686 +2,725 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AURELIA AI — Pro Terminal</title>
+  <title>AURELIA AI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #07090f;
-      --card: rgba(19, 24, 38, 0.92);
-      --border: rgba(255, 255, 255, 0.09);
-      --gold: #f5c451;
-      --green: #00e699;
-      --green-bg: rgba(0, 230, 153, 0.14);
-      --red: #ff3b6b;
-      --red-bg: rgba(255, 59, 107, 0.14);
-      --text: #f4f6fb;
-      --muted: #848ea6;
+      --bg: #070b14;
+      --card: #0e1626;
+      --card-2: #131e33;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef3ff;
+      --muted: #8a99b8;
+      --accent: #f5b727;
+      --accent-2: #ffcf54;
+      --green: #16c784;
+      --red: #ea3943;
+      --teal: #11a37f;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    html, body {
-      background: radial-gradient(circle at top right, #131a2e 0%, #07090f 55%);
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #111c33 0%, var(--bg) 58%);
       color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      width: 100%;
-      min-height: 100dvh;
-      overflow-y: auto;
+      min-height: 100vh;
     }
 
     .app {
-      display: none;
-      width: 100%;
-      min-height: 100dvh;
-      padding: 12px 14px 32px;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .app.unlocked {
+      max-width: 480px;
+      margin: 0 auto;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px;
+      gap: 10px;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-icon {
-      width: 36px; height: 36px; border-radius: 11px;
-      background: linear-gradient(135deg, #f7ce68 0%, #c88719 100%);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 14px rgba(245, 196, 81, 0.25);
-    }
-    .logo-icon svg { width: 19px; height: 19px; fill: #07090f; }
-    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: var(--gold); }
-    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
-
-    .status-pill {
-      display: flex; align-items: center; gap: 6px;
-      padding: 6px 11px; border-radius: 20px;
-      background: rgba(245, 196, 81, 0.14);
-      border: 1px solid rgba(245, 196, 81, 0.35);
-      font-size: 11px; font-weight: 700; color: var(--gold);
-    }
-    .status-pill.live {
-      background: var(--green-bg);
-      border-color: rgba(0, 230, 153, 0.4);
-      color: var(--green);
-    }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-
-    .strat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .strat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 6px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .strat-card.active {
-      background: linear-gradient(180deg, rgba(245, 196, 81, 0.18) 0%, rgba(19, 24, 38, 0.95) 100%);
-      border-color: var(--gold);
-      box-shadow: 0 4px 16px rgba(245, 196, 81, 0.12);
-    }
-    .strat-name { font-size: 10.5px; font-weight: 800; color: var(--text); }
-    .strat-card.active .strat-name { color: var(--gold); }
-    .strat-desc { font-size: 9px; color: var(--muted); margin-top: 3px; }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .scan-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 13px;
-      border: 1px solid rgba(0, 230, 153, 0.4);
-      background: linear-gradient(135deg, rgba(0, 230, 153, 0.16), rgba(0, 230, 153, 0.06));
-      color: var(--green);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2b2109, #151b2b);
+      border: 1px solid rgba(245, 183, 39, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: var(--accent);
+      box-shadow: 0 0 20px rgba(245, 183, 39, 0.15);
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .live-badge {
+      background: rgba(22, 199, 132, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(22, 199, 132, 0.3);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .strategies {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
-    .asset-row {
+    .strat-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .strat-btn:active {
+      transform: scale(0.96);
+    }
+
+    .strat-btn.active {
+      background: linear-gradient(180deg, rgba(245, 183, 39, 0.14), rgba(14, 22, 38, 0.95));
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(245, 183, 39, 0.25);
+    }
+
+    .strat-name {
+      font-size: 12px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .strat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .scanner-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(22, 199, 132, 0.3);
+      background: linear-gradient(90deg, rgba(17, 163, 127, 0.22), rgba(22, 199, 132, 0.14));
+      color: #c9fff0;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .scanner-btn:active {
+      transform: scale(0.97);
+      filter: brightness(1.1);
+    }
+
+    .pair-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .select-box { position: relative; flex: 1; }
-    select {
-      width: 100%;
-      appearance: none; -webkit-appearance: none;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
+    select.pair-select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 11px 32px 11px 13px;
-      border-radius: 13px;
+      flex: 1;
       outline: none;
     }
-    .arrow {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      color: var(--gold); font-size: 11px; pointer-events: none;
+
+    .price-box {
+      text-align: right;
     }
 
-    .price-block { text-align: right; }
-    .price-val { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; }
-    .price-pct { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: var(--green); margin-top: 2px; }
-    .price-pct.down { color: var(--red); }
+    .price-val {
+      font-size: 16px;
+      font-weight: 800;
+    }
 
-    .chart-area {
-      position: relative;
+    .price-delta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    canvas#chart {
       width: 100%;
-      height: 165px;
-      background: #080b12;
-      border-radius: 15px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    canvas { width: 100%; height: 165px; display: block; }
-    .chart-tag {
-      position: absolute; top: 10px; left: 10px;
-      font-size: 11px; font-weight: 600; color: var(--muted);
-      background: rgba(8, 11, 18, 0.85);
-      padding: 4px 8px; border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      height: 170px;
+      display: block;
+      border-radius: 10px;
+      background: #080d18;
     }
 
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
+      gap: 8px;
     }
 
-    .metric-card {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 13px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    .metric-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
     }
-    .m-label { font-size: 10px; color: var(--muted); font-weight: 600; }
-    .m-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
-    .m-badge {
-      font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
-      width: fit-content; background: rgba(255, 255, 255, 0.07); color: var(--muted);
-    }
-    .m-badge.buy { background: var(--green-bg); color: var(--green); }
-    .m-badge.sell { background: var(--red-bg); color: var(--red); }
 
-    .tf-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .metric-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
-    .tf-label { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .tf-group {
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .metric-tag {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 5px;
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .tf-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tf-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
+
     .tf-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px; font-weight: 700;
-      padding: 8px 4px; border-radius: 10px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      text-align: center;
-    }
-    .tf-btn.active {
-      background: rgba(245, 196, 81, 0.18);
-      border-color: var(--gold);
-      color: var(--gold);
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
     }
 
-    .action-btn {
+    .tf-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .tf-btn.active {
+      border-color: var(--accent);
+      color: var(--accent-2);
+      background: rgba(245, 183, 39, 0.12);
+    }
+
+    .tf-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    @keyframes pulseCheck {
+      0% {
+        transform: scale(0.97);
+        box-shadow: 0 0 0 0 rgba(245, 183, 39, 0.55);
+      }
+      50% {
+        transform: scale(0.985);
+        box-shadow: 0 0 0 10px rgba(245, 183, 39, 0);
+      }
+      100% {
+        transform: scale(0.97);
+        box-shadow: 0 0 0 0 rgba(245, 183, 39, 0);
+      }
+    }
+
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .check-btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px 16px;
       border: none;
       border-radius: 15px;
-      background: linear-gradient(135deg, #f7ce68 0%, #d99b26 100%);
-      color: #07090f;
-      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #161004;
       font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
+      font-weight: 900;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(245, 196, 81, 0.25);
-    }
-
-    .result-card {
-      display: none;
-      flex-direction: column;
-      gap: 11px;
-      background: var(--card);
-      border: 1px solid rgba(245, 196, 81, 0.45);
-      border-radius: 18px;
-      padding: 15px;
-    }
-    .result-card.show { display: flex; }
-    .result-card.call { border-color: rgba(0, 230, 153, 0.55); }
-    .result-card.put { border-color: rgba(255, 59, 107, 0.55); }
-
-    .res-head { display: flex; justify-content: space-between; align-items: center; }
-    .res-title { font-size: 17px; font-weight: 800; }
-    .res-title.call { color: var(--green); }
-    .res-title.put { color: var(--red); }
-    .res-title.wait { color: var(--gold); }
-    .res-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .res-acc { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800; color: var(--green); }
-
-    .res-desc {
-      font-size: 12px; line-height: 1.45; color: #cfd7ea;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 10px 12px; border-radius: 11px;
-      border-left: 3px solid var(--gold);
-    }
-
-    .res-timer {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #080b12; padding: 10px 14px; border-radius: 11px;
-      font-size: 12px; color: var(--muted);
-    }
-    .res-clock { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--gold); }
-
-    .gate-screen {
-      position: fixed;
-      inset: 0;
-      background: #07090f;
-      z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(245, 183, 39, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease;
     }
-    .gate-screen.hidden {
-      display: none;
+
+    .check-btn:hover {
+      filter: brightness(1.05);
     }
-    .gate-box {
-      width: 100%;
-      max-width: 360px;
-      background: #131826;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
-      padding: 22px;
-      text-align: center;
-      color: #f4f6fb;
+
+    .check-btn:active {
+      transform: scale(0.96);
+      filter: brightness(0.92);
+      box-shadow: 0 3px 10px rgba(245, 183, 39, 0.2);
     }
-    .gate-title { font-size: 17px; font-weight: 800; color: #f5c451; margin-bottom: 8px; }
-    .gate-text { font-size: 12.5px; color: #848ea6; line-height: 1.5; }
-    .gate-btn {
-      margin-top: 14px;
-      width: 100%;
+
+    .check-btn.loading {
+      animation: pulseCheck 0.9s infinite;
+      filter: brightness(0.96);
+    }
+
+    .check-btn.loading .btn-bolt {
+      display: inline-block;
+      animation: spinIcon 0.8s linear infinite;
+    }
+
+    .status-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f7ce68 0%, #d99b26 100%);
-      color: #07090f;
-      font-size: 13px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .status-card.flash {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .status-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-weight: 800;
-      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .signal-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .signal-pill.buy {
+      background: rgba(22, 199, 132, 0.18);
+      color: var(--green);
+    }
+
+    .signal-pill.sell {
+      background: rgba(234, 57, 67, 0.18);
+      color: #ff6b72;
+    }
+
+    .status-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .reason-box {
+      margin-top: 10px;
+      background: #090f1c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
     }
   </style>
 </head>
 <body>
-  <div class="gate-screen" id="gateScreen">
-    <div class="gate-box">
-      <div class="gate-title" id="gateTitle">AURELIA AI • ПРОВЕРКА ДОСТУПА</div>
-      <div class="gate-text" id="gateText">Проверяем активацию вашего аккаунта...</div>
-      <button class="gate-btn" id="gateRetryBtn" onclick="verifyUserAccess()">Проверить доступ ещё раз</button>
-    </div>
-  </div>
-
-  <div class="app" id="mainApp">
+  <div class="app">
     <div class="header">
       <div class="brand">
-        <div class="logo-icon">
-          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-        </div>
+        <div class="logo">⚡</div>
         <div>
-          <div class="brand-title">AURELIA AI</div>
-          <div class="brand-sub">Triple Strategy ADX+SMC v12.0</div>
+          <div class="title">AURELIA AI</div>
+          <div class="subtitle" id="subTitle">Scalp 1M + ADX + SMC</div>
         </div>
       </div>
-      <div class="status-pill" id="st">
-        <span class="dot"></span>
-        <span id="stTxt">CONNECTING</span>
+      <div class="live-badge" id="liveBadge">● LIVE 1М</div>
+    </div>
+
+    <div class="strategies">
+      <button class="strat-btn" data-strategy="trend">
+        <span class="strat-name">📈 ТРЕНД + ADX</span>
+        <span class="strat-sub">Stoch+MACD+BB</span>
+      </button>
+      <button class="strat-btn" data-strategy="extremes">
+        <span class="strat-name">🎯 ВЕРХИ/НИЗЫ</span>
+        <span class="strat-sub">RSI+Stoch+MACD</span>
+      </button>
+      <button class="strat-btn" data-strategy="smc">
+        <span class="strat-name">🏛 SMART MONEY</span>
+        <span class="strat-sub">Sweep / OB / FVG</span>
+      </button>
+      <button class="strat-btn active" data-strategy="scalp">
+        <span class="strat-name">⚡ СКАЛЬП 1М</span>
+        <span class="strat-sub">Только 1М • вход 1м</span>
+      </button>
+    </div>
+
+    <button class="scanner-btn" id="scannerBtn">🔍 Сканер пар • ТФ 1М (вход 1М)</button>
+
+    <div class="pair-row">
+      <select class="pair-select" id="pairSelect">
+        <optgroup label="OTC пары">
+          <option value="EUR/USD-OTC">EUR/USD (OTC)</option>
+          <option value="GBP/USD-OTC">GBP/USD (OTC)</option>
+          <option value="AUD/USD-OTC">AUD/USD (OTC)</option>
+          <option value="GBP/JPY-OTC">GBP/JPY (OTC)</option>
+          <option value="USD/CHF-OTC">USD/CHF (OTC)</option>
+          <option value="BTC-OTC">BTC (OTC)</option>
+          <option value="ETH-OTC">ETH (OTC)</option>
+        </optgroup>
+        <optgroup label="Валютные пары">
+          <option value="EUR/CAD">EUR/CAD</option>
+          <option value="GBP/CAD">GBP/CAD</option>
+          <option value="NZD/USD">NZD/USD</option>
+          <option value="EUR/GBP">EUR/GBP</option>
+          <option value="EUR/CHF">EUR/CHF</option>
+          <option value="AUD/CAD">AUD/CAD</option>
+          <option value="AUD/USD">AUD/USD</option>
+          <option value="GBP/JPY">GBP/JPY</option>
+          <option value="CAD/JPY">CAD/JPY</option>
+          <option value="EUR/JPY">EUR/JPY</option>
+          <option value="GBP/AUD">GBP/AUD</option>
+          <option value="EUR/AUD">EUR/AUD</option>
+          <option value="GBP/CHF">GBP/CHF</option>
+          <option value="CHF/JPY">CHF/JPY</option>
+          <option value="USD/CHF">USD/CHF</option>
+        </optgroup>
+      </select>
+      <div class="price-box">
+        <div class="price-val" id="priceVal">—</div>
+        <div class="price-delta" id="priceDelta">ожидание тика</div>
       </div>
     </div>
 
-    <div class="strat-grid">
-      <div class="strat-card active" id="stTrend" onclick="setStrategy('trend')">
-        <div class="strat-name">📈 ТРЕНД + ADX</div>
-        <div class="strat-desc">Stoch+MACD+BB</div>
+    <div class="chart-card">
+      <div class="chart-top">
+        <span id="chartInfo">ТФ 1М • Свечей: 0</span>
+        <span id="expInfo">Вход: 1 мин</span>
       </div>
-      <div class="strat-card" id="stExt" onclick="setStrategy('extremes')">
-        <div class="strat-name">🎯 ВЕРХИ/НИЗЫ</div>
-        <div class="strat-desc">RSI+Stoch+MACD</div>
+      <canvas id="chart" width="440" height="170"></canvas>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-box">
+        <div class="metric-label">ADX (14)</div>
+        <div class="metric-val" id="adxVal">0.0</div>
+        <div class="metric-tag" id="adxTag">СЛАБЫЙ / ФЛЭТ</div>
       </div>
-      <div class="strat-card" id="stSmc" onclick="setStrategy('smc')">
-        <div class="strat-name">🏦 SMART MONEY</div>
-        <div class="strat-desc">Sweep / OB / FVG</div>
+      <div class="metric-box">
+        <div class="metric-label">STOCH (5)</div>
+        <div class="metric-val" id="stochVal">50%</div>
+        <div class="metric-tag" id="stochTag">НЕЙТРАЛЬНО</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">ВХОД НА</div>
+        <div class="metric-val" id="expVal">1 МИН</div>
+        <div class="metric-tag" id="modeTag">СКАЛЬП 1М</div>
       </div>
     </div>
 
-    <div class="panel">
-      <button class="scan-btn" id="scanBtn" onclick="scanAll()">🔍 Сканер 14 пар • ТФ 30С (вход 2М)</button>
-
-      <div class="asset-row">
-        <div class="select-box">
-          <select id="pair" onchange="onPair()">
-            <optgroup label="Биржевые (Forex)">
-              <option value="EUR/USD" data-d="5">🇪🇺🇺🇸 EUR/USD</option>
-              <option value="GBP/USD" data-d="5">🇬🇧🇺🇸 GBP/USD</option>
-              <option value="USD/JPY" data-d="3">🇺🇸🇯🇵 USD/JPY</option>
-              <option value="EUR/GBP" data-d="5">🇪🇺🇬🇧 EUR/GBP</option>
-              <option value="AUD/USD" data-d="5">🇦🇺🇺🇸 AUD/USD</option>
-              <option value="USD/CAD" data-d="5">🇺🇸🇨🇦 USD/CAD</option>
-              <option value="EUR/JPY" data-d="3">🇪🇺🇯🇵 EUR/JPY</option>
-            </optgroup>
-            <optgroup label="OTC и Крипта (24/7)">
-              <option value="EUR/USD-OTC" data-d="5" selected>⚡ EUR/USD (OTC)</option>
-              <option value="GBP/USD-OTC" data-d="5">⚡ GBP/USD (OTC)</option>
-              <option value="AUD/USD-OTC" data-d="5">⚡ AUD/USD (OTC)</option>
-              <option value="GBP/JPY-OTC" data-d="3">⚡ GBP/JPY (OTC)</option>
-              <option value="USD/CHF-OTC" data-d="5">⚡ USD/CHF (OTC)</option>
-              <option value="BTC-OTC" data-d="2">₿ BTC (OTC)</option>
-              <option value="ETH-OTC" data-d="2">Ξ ETH (OTC)</option>
-            </optgroup>
-          </select>
-          <span class="arrow">▼</span>
-        </div>
-        <div class="price-block">
-          <div class="price-val" id="pr">...</div>
-          <div class="price-pct" id="pc">0.00%</div>
-        </div>
-      </div>
-
-      <div class="chart-area">
-        <div class="chart-tag" id="cnt">ТФ 30С • Свечей: 0</div>
-        <canvas id="cv" width="380" height="165"></canvas>
-      </div>
-
-      <div class="metrics">
-        <div class="metric-card">
-          <span class="m-label" id="lbl1">ADX (14)</span>
-          <span class="m-val" id="val1">0.0</span>
-          <span class="m-badge" id="tag1">ФИЛЬТР</span>
-        </div>
-        <div class="metric-card">
-          <span class="m-label" id="lbl2">STOCH (5)</span>
-          <span class="m-val" id="val2">50%</span>
-          <span class="m-badge" id="tag2">ОЖИДАНИЕ</span>
-        </div>
-        <div class="metric-card">
-          <span class="m-label">ВХОД НА</span>
-          <span class="m-val" id="val3">2 МИН</span>
-          <span class="m-badge" id="tag3">ЖДЁМ</span>
-        </div>
-      </div>
-
-      <div class="tf-wrap">
-        <span class="tf-label">Таймфрейм анализа и время отработки:</span>
-        <div class="tf-group">
-          <button class="tf-btn active" id="p30" onclick="setTf(30)">30С→2М</button>
-          <button class="tf-btn" id="p60" onclick="setTf(60)">1М→3М</button>
-          <button class="tf-btn" id="p120" onclick="setTf(120)">2М→5М</button>
-          <button class="tf-btn" id="p300" onclick="setTf(300)">5М→15М</button>
-        </div>
-      </div>
-
-      <button class="action-btn" id="mainBtn" onclick="showSig()">⚡ Проверить вход на 2 мин</button>
+    <div class="tf-title" id="tfTitle">Таймфрейм анализа и время отработки (для СКАЛЬП 1М фиксирован 1М):</div>
+    <div class="tf-row">
+      <button class="tf-btn" data-tf="30" disabled>30С→2М</button>
+      <button class="tf-btn active" data-tf="60">1М→1М</button>
+      <button class="tf-btn" data-tf="120" disabled>2М→5М</button>
+      <button class="tf-btn" data-tf="300" disabled>5М→15М</button>
     </div>
 
-    <div class="result-card" id="sigCard">
-      <div class="res-head">
-        <div>
-          <div class="res-title" id="sDir">ВВЕРХ (CALL)</div>
-          <div class="res-sub" id="sMeta">EUR/USD-OTC • Вход на 2 мин</div>
-        </div>
-        <div class="res-acc" id="sAcc">91%</div>
+    <button class="check-btn" id="checkBtn">
+      <span class="btn-bolt">⚡</span>
+      <span id="checkBtnText">ПРОВЕРИТЬ ВХОД НА 1 МИН</span>
+    </button>
+
+    <div class="status-card" id="statusCard">
+      <div class="status-head">
+        <span id="statusTitle">СКАЛЬП ТФ 1М</span>
+        <span class="signal-pill" id="signalPill">WAIT</span>
       </div>
-      <div class="res-desc" id="sReas"></div>
-      <div class="res-timer" id="tBar">
-        <span>До закрытия сделки:</span>
-        <span class="res-clock" id="clk">02:00</span>
-      </div>
+      <div class="status-sub" id="statusSub">Нажмите кнопку проверки входа</div>
+      <div class="reason-box" id="reasonBox">Ожидание данных с сервера...</div>
     </div>
   </div>
 
   <script>
-    const API = "https://binodex-api.onrender.com";
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor('#07090f');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#07090f');
+    const API_BASE = "https://binodex-api.onrender.com";
+    let currentStrategy = "scalp";
+    let currentTf = 60;
+    let currentSymbol = document.getElementById("pairSelect").value;
+    let firstPrice = null;
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
     }
 
-    let strategy = 'trend', tf = 30, exp = 2, pair = 'EUR/USD-OTC', dec = 5, candles = [], ind = { signal: 'WAIT', confidence: 0, reason: '' }, tmr = null, loopTimer = null, isUnlocked = false;
-
-    function blockAccess(title, text) {
-      isUnlocked = false;
-      if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
-      document.getElementById('mainApp').classList.remove('unlocked');
-      document.getElementById('gateTitle').textContent = title;
-      document.getElementById('gateText').textContent = text;
-      document.getElementById('gateScreen').classList.remove('hidden');
+    function syncTfButtons() {
+      const isScalp = currentStrategy === "scalp";
+      if (isScalp) {
+        currentTf = 60;
+      }
+      document.querySelectorAll(".tf-btn").forEach((btn) => {
+        const tf = Number(btn.dataset.tf);
+        btn.disabled = isScalp && tf !== 60;
+        btn.classList.toggle("active", tf === currentTf);
+      });
+      const tfLabel = { 30: "30С", 60: "1М", 120: "2М", 300: "5М" }[currentTf] || "1М";
+      const expMin = isScalp && currentTf === 60 ? 1 : ({ 30: 2, 60: 3, 120: 5, 300: 15 }[currentTf] || 1);
+      document.getElementById("liveBadge").textContent = `● LIVE ${tfLabel}`;
+      document.getElementById("expInfo").textContent = `Вход: ${expMin} мин`;
+      document.getElementById("expVal").textContent = `${expMin} МИН`;
+      document.getElementById("modeTag").textContent = isScalp ? "СКАЛЬП 1М" : currentStrategy.toUpperCase();
+      document.getElementById("checkBtnText").textContent = `ПРОВЕРИТЬ ВХОД НА ${expMin} МИН`;
     }
 
-    function unlockTerminal() {
-      isUnlocked = true;
-      document.getElementById('gateScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.add('unlocked');
-      updateLabels();
-      load();
-      if (!loopTimer) loopTimer = setInterval(load, 1000);
-    }
+    document.querySelectorAll(".strat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".strat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStrategy = btn.dataset.strategy;
+        syncTfButtons();
+        fetchMarket(true);
+      });
+    });
 
-    async function verifyUserAccess() {
-      const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? Number(tg.initDataUnsafe.user.id) : 0;
-      if (!uid) {
-        blockAccess('ДОСТУП ЗАКРЫТ', 'Прямой вход по ссылке отключён. Откройте бота в Telegram, нажмите /start и активируйте одноразовый код.');
+    document.querySelectorAll(".tf-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        currentTf = Number(btn.dataset.tf);
+        syncTfButtons();
+        fetchMarket(true);
+      });
+    });
+
+    document.getElementById("pairSelect").addEventListener("change", (e) => {
+      currentSymbol = e.target.value;
+      firstPrice = null;
+      fetchMarket(true);
+    });
+
+    function drawCandles(candles) {
+      const canvas = document.getElementById("chart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!candles || candles.length === 0) {
+        ctx.fillStyle = "#8a99b8";
+        ctx.font = "13px sans-serif";
+        ctx.fillText("Нет свечей по выбранной паре и ТФ", 16, h / 2);
         return;
       }
-      document.getElementById('gateTitle').textContent = 'AURELIA AI • ПРОВЕРКА ДОСТУПА';
-      document.getElementById('gateText').textContent = 'Проверяем активацию вашего аккаунта на сервере...';
-      try {
-        const r = await fetch(`${API}/api/check-access?user_id=${uid}&_t=${Date.now()}`, { cache: 'no-store' });
-        const d = await r.json();
-        if (d && d.allowed === true) {
-          unlockTerminal();
-        } else {
-          blockAccess('КОД НЕ АКТИВИРОВАН', 'Ваш аккаунт ещё не активирован. Откройте чат с ботом, нажмите /start и отправьте одноразовый код доступа.');
-        }
-      } catch (e) {
-        blockAccess('СЕРВЕР ЗАПУСКАЕТСЯ', 'Не удалось проверить доступ. Подождите несколько секунд и нажмите кнопку проверки.');
-      }
-    }
 
-    function getExpFor(t) {
-      return { 30: 2, 60: 3, 120: 5, 300: 15 }[t] || 2;
-    }
-    function tfName(t) {
-      return { 30: '30С', 60: '1М', 120: '2М', 300: '5М' }[t] || '30С';
-    }
+      const slice = candles.slice(-36);
+      const minL = Math.min(...slice.map((c) => c.low));
+      const maxH = Math.max(...slice.map((c) => c.high));
+      const span = Math.max(maxH - minL, 1e-6);
+      const pad = 14;
+      const plotH = h - pad * 2;
+      const stepX = (w - 20) / slice.length;
+      const candleW = Math.max(3, Math.min(10, stepX * 0.62));
 
-    function updateLabels() {
-      exp = getExpFor(tf);
-      document.getElementById('p30').textContent = '30С→2М';
-      document.getElementById('p60').textContent = '1М→3М';
-      document.getElementById('p120').textContent = '2М→5М';
-      document.getElementById('p300').textContent = '5М→15М';
-      document.getElementById('scanBtn').textContent = `🔍 Сканер 14 пар • ТФ ${tfName(tf)} (вход ${exp}М)`;
-      document.getElementById('mainBtn').textContent = `⚡ Проверить вход на ${exp} мин`;
-      document.getElementById('val3').textContent = `${exp} МИН`;
+      const toY = (val) => pad + (1 - (val - minL) / span) * plotH;
 
-      if (strategy === 'extremes') {
-        document.getElementById('lbl1').textContent = 'RSI (7)';
-        document.getElementById('lbl2').textContent = 'STOCH (5)';
-      } else if (strategy === 'smc') {
-        document.getElementById('lbl1').textContent = 'ЗОНА SMC';
-        document.getElementById('lbl2').textContent = 'SWEEP (ЛИКВ.)';
-      } else {
-        document.getElementById('lbl1').textContent = 'ADX (14)';
-        document.getElementById('lbl2').textContent = 'STOCH (5)';
-      }
-    }
+      slice.forEach((c, idx) => {
+        const x = 10 + idx * stepX + stepX / 2;
+        const isUp = c.close >= c.open;
+        const color = isUp ? "#16c784" : "#ea3943";
 
-    function setStrategy(newSt) {
-      if (!isUnlocked) return;
-      strategy = newSt;
-      document.getElementById('stTrend').classList.toggle('active', newSt === 'trend');
-      document.getElementById('stExt').classList.toggle('active', newSt === 'extremes');
-      document.getElementById('stSmc').classList.toggle('active', newSt === 'smc');
-      updateLabels(); load();
-    }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x, toY(c.high));
+        ctx.lineTo(x, toY(c.low));
+        ctx.stroke();
 
-    function setTf(newTf) {
-      if (!isUnlocked) return;
-      tf = newTf;
-      document.querySelectorAll('.tf-btn').forEach(x => x.classList.remove('active'));
-      document.getElementById('p' + newTf).classList.add('active');
-      candles = []; updateLabels(); load();
-    }
+        const yOpen = toY(c.open);
+        const yClose = toY(c.close);
+        const top = Math.min(yOpen, yClose);
+        const height = Math.max(2, Math.abs(yClose - yOpen));
 
-    function onPair() {
-      if (!isUnlocked) return;
-      const s = document.getElementById('pair');
-      pair = s.value; dec = +s.options[s.selectedIndex].dataset.d || 5;
-      candles = []; document.getElementById('pr').textContent = '...'; load();
-    }
-
-    async function scanAll() {
-      if (!isUnlocked) return;
-      const b = document.getElementById('scanBtn');
-      b.textContent = `⏳ Сканирую ТФ ${tfName(tf)}...`;
-      try {
-        const r = await fetch(`${API}/api/scan?tf=${tf}&strategy=${strategy}&_t=${Date.now()}`, { cache: 'no-store' });
-        const d = await r.json();
-        if (d.signals && d.signals.length) {
-          const best = d.signals[0];
-          document.getElementById('pair').value = best.symbol;
-          onPair(); setTimeout(showSig, 400);
-          b.textContent = `✅ Вход ${exp}М: ${best.symbol} (${best.confidence}%)`;
-        } else { b.textContent = `⏳ На ТФ ${tfName(tf)} пока нет сигнала — ждём`; }
-      } catch (e) {}
-      setTimeout(updateLabels, 3500);
-    }
-
-    async function load() {
-      if (!isUnlocked) return;
-      try {
-        const r = await fetch(`${API}/api/market?symbol=${encodeURIComponent(pair)}&tf=${tf}&strategy=${strategy}&_t=${Date.now()}`, { cache: 'no-store' });
-        const d = await r.json();
-        const st = document.getElementById('st');
-        const stTxt = document.getElementById('stTxt');
-        if (d && d.price != null) {
-          stTxt.textContent = `LIVE ${tfName(tf)}`; st.classList.add('live');
-          const p = +d.price; document.getElementById('pr').textContent = p.toFixed(dec);
-          if (Array.isArray(d.candles)) {
-            candles = d.candles.slice(-34);
-            document.getElementById('cnt').textContent = `ТФ ${tfName(tf)} • Свечей: ${d.candles.length}`;
-            if (candles.length) {
-              const pct = ((p - candles[0].open) / candles[0].open) * 100;
-              const pe = document.getElementById('pc');
-              pe.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
-              pe.className = `price-pct ${pct < 0 ? 'down' : ''}`;
-            }
-          }
-          if (d.indicators) {
-            ind = d.indicators;
-            const v1 = document.getElementById('val1'), t1 = document.getElementById('tag1');
-            const v2 = document.getElementById('val2'), t2 = document.getElementById('tag2');
-            if (strategy === 'extremes') {
-              v1.textContent = (+ind.rsi).toFixed(1);
-              t1.textContent = ind.rsi >= 68 ? 'ВЕРХ (PUT)' : (ind.rsi <= 32 ? 'НИЗ (CALL)' : 'НОРМА');
-              t1.className = `m-badge ${ind.rsi >= 68 ? 'sell' : (ind.rsi <= 32 ? 'buy' : '')}`;
-              v2.textContent = `${(+ind.stoch).toFixed(0)}%`;
-              t2.textContent = ind.stoch >= 75 ? 'ВЕРХ (PUT)' : (ind.stoch <= 25 ? 'НИЗ (CALL)' : 'СЕРЕДИНА');
-              t2.className = `m-badge ${ind.stoch >= 75 ? 'sell' : (ind.stoch <= 25 ? 'buy' : '')}`;
-            } else if (strategy === 'smc') {
-              v1.textContent = ind.smc_zone || 'ДИАПАЗОН';
-              t1.textContent = ind.signal === 'BUY' ? 'СНИЗУ ↑' : (ind.signal === 'SELL' ? 'СВЕРХУ ↓' : 'ПОИСК');
-              t1.className = `m-badge ${ind.signal === 'BUY' ? 'buy' : (ind.signal === 'SELL' ? 'sell' : '')}`;
-              v2.textContent = ind.smc_sweep || 'НЕТ';
-              t2.textContent = ind.smc_sweep === 'ДА' ? 'ВЫНОС СТОПОВ' : 'ЧИСТО';
-              t2.className = `m-badge ${ind.smc_sweep === 'ДА' ? (ind.signal === 'BUY' ? 'buy' : 'sell') : ''}`;
-            } else {
-              const adxVal = +(ind.adx || 0);
-              v1.textContent = adxVal.toFixed(1);
-              t1.textContent = adxVal >= 22 ? 'ТРЕНД СИЛЬНЫЙ' : 'СЛАБЫЙ / ФЛЭТ';
-              t1.className = `m-badge ${adxVal >= 22 ? (ind.trend === 'UP' ? 'buy' : (ind.trend === 'DOWN' ? 'sell' : '')) : ''}`;
-
-              const stVal = +(ind.stoch || 50);
-              v2.textContent = `${stVal.toFixed(0)}%`;
-              t2.textContent = stVal >= 50 ? 'РАСТЁТ ↑' : 'ПАДАЕТ ↓';
-              t2.className = `m-badge ${stVal >= 50 ? 'buy' : 'sell'}`;
-            }
-            const v3 = document.getElementById('val3'), t3 = document.getElementById('tag3');
-            if (ind.signal === 'BUY') { v3.textContent = `${exp}М CALL ▲`; t3.textContent = 'СИГНАЛ'; t3.className = 'm-badge buy'; }
-            else if (ind.signal === 'SELL') { v3.textContent = `${exp}М PUT ▼`; t3.textContent = 'СИГНАЛ'; t3.className = 'm-badge sell'; }
-            else { v3.textContent = `${exp} МИН`; t3.textContent = ind.signal === 'WAIT' ? 'СБОР' : 'ФИЛЬТР'; t3.className = 'm-badge'; }
-          }
-          draw();
-        } else { stTxt.textContent = 'ЗАКРЫТ'; st.classList.remove('live'); document.getElementById('pr').textContent = 'Закрыт'; }
-      } catch (e) {}
-    }
-
-    function draw() {
-      const cv = document.getElementById('cv'); if (!cv || !candles.length) return;
-      const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 350, h = 165;
-      cv.width = w * dpr; cv.height = h * dpr;
-      const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-      for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, (h / 4) * i); ctx.lineTo(w, (h / 4) * i); ctx.stroke(); }
-      let minP = Infinity, maxP = -Infinity;
-      candles.forEach(c => { if (c.low < minP) minP = c.low; if (c.high > maxP) maxP = c.high; });
-      const pad = (maxP - minP) * 0.2 || (maxP * 0.0005) || 0.0001; minP -= pad; maxP += pad;
-      const toY = p => h - ((p - minP) / (maxP - minP)) * h, rm = 56, cw = w - rm, sx = cw / Math.max(candles.length, 8);
-      const line = (per, col) => {
-        ctx.beginPath(); let v = candles[0].close, k = 2 / (per + 1);
-        candles.forEach((c, i) => { v = c.close * k + v * (1 - k); const x = i * sx + sx / 2, y = toY(v); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-        ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke();
-      };
-      line(9, '#f5c451'); line(21, '#38bdf8');
-      const bw = Math.max(5, sx * 0.58);
-      candles.forEach((c, i) => {
-        const x = i * sx + sx / 2, up = c.close >= c.open, col = up ? '#00e699' : '#ff3b6b';
-        ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, toY(c.high)); ctx.lineTo(x, toY(c.low)); ctx.stroke();
-        ctx.fillStyle = col; ctx.fillRect(x - bw / 2, Math.min(toY(c.open), toY(c.close)), bw, Math.max(2, Math.abs(toY(c.close) - toY(c.open))));
+        ctx.fillStyle = color;
+        ctx.fillRect(x - candleW / 2, top, candleW, height);
       });
-      const lc = candles[candles.length - 1].close, ly = toY(lc);
-      ctx.fillStyle = '#f5c451'; ctx.fillRect(cw + 2, ly - 9, rm - 4, 18);
-      ctx.fillStyle = '#07090f'; ctx.font = 'bold 10px monospace'; ctx.fillText(lc.toFixed(dec), cw + 5, ly + 3);
     }
 
-    function showSig() {
-      if (!isUnlocked) return;
-      const c = document.getElementById('sigCard'), d = document.getElementById('sDir'), a = document.getElementById('sAcc'), tb = document.getElementById('tBar');
-      c.classList.add('show');
-      if (ind.signal === 'BUY' || ind.signal === 'SELL') {
-        const up = ind.signal === 'BUY';
-        c.className = `result-card show ${up ? 'call' : 'put'}`;
-        d.className = `res-title ${up ? 'call' : 'put'}`;
-        d.textContent = up ? `▲ ВВЕРХ (CALL) • ${exp} МИН` : `▼ ВНИЗ (PUT) • ${exp} МИН`;
-        const stName = strategy === 'extremes' ? 'Верхи/Низы' : (strategy === 'smc' ? 'Smart Money' : 'Тренд + ADX');
-        document.getElementById('sMeta').textContent = `${pair} • ТФ ${tfName(tf)} (${stName})`;
-        a.textContent = `${ind.confidence}%`; a.style.color = up ? '#00e699' : '#ff3b6b';
-        document.getElementById('sReas').textContent = ind.reason; tb.style.display = 'flex';
-        if (tmr) clearInterval(tmr);
-        let s = exp * 60;
-        const tick = () => { document.getElementById('clk').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; if (s-- <= 0) clearInterval(tmr); };
-        tick(); tmr = setInterval(tick, 1000);
-      } else {
-        c.className = 'result-card show'; d.className = 'res-title wait';
-        d.textContent = ind.signal === 'WAIT' ? `⏳ СБОР ТФ ${tfName(tf)}` : `🛡️ ФИЛЬТР ОТ ЛОЖНОГО ПРОБОЯ`;
-        document.getElementById('sMeta').textContent = `${pair} • Ждём подтверждения всех индикаторов`;
-        a.textContent = '—'; a.style.color = '#f5c451';
-        document.getElementById('sReas').textContent = ind.reason || 'Ожидание условий стратегии.';
-        tb.style.display = 'none';
+    async function fetchMarket(animateButton = false) {
+      const checkBtn = document.getElementById("checkBtn");
+      const btnText = document.getElementById("checkBtnText");
+      const statusCard = document.getElementById("statusCard");
+      const expMin = currentStrategy === "scalp" && currentTf === 60 ? 1 : ({ 30: 2, 60: 3, 120: 5, 300: 15 }[currentTf] || 1);
+
+      if (animateButton) {
+        checkBtn.classList.add("loading");
+        btnText.textContent = "ПРОВЕРЯЮ СИГНАЛ...";
+      }
+
+      try {
+        const url = `${API_BASE}/api/market?symbol=${encodeURIComponent(currentSymbol)}&tf=${currentTf}&strategy=${encodeURIComponent(currentStrategy)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const price = data.price;
+        if (price !== null && price !== undefined) {
+          if (firstPrice === null) firstPrice = price;
+          const pct = firstPrice ? (((price - firstPrice) / firstPrice) * 100).toFixed(2) : "0.00";
+          document.getElementById("priceVal").textContent = Number(price).toFixed(5);
+          document.getElementById("priceDelta").textContent = `${pct >= 0 ? "+" : ""}${pct}%`;
+        } else {
+          document.getElementById("priceVal").textContent = "—";
+          document.getElementById("priceDelta").textContent = "нет тиков";
+        }
+
+        const candles = data.candles || [];
+        const tfLabel = { 30: "30С", 60: "1М", 120: "2М", 300: "5М" }[currentTf] || "1М";
+        document.getElementById("chartInfo").textContent = `ТФ ${tfLabel} • Свечей: ${candles.length}`;
+        drawCandles(candles);
+
+        const ind = data.indicators || {};
+        const adx = ind.adx ?? 0;
+        const stoch = ind.stoch ?? 50;
+        const sig = ind.signal || "WAIT";
+        const realExp = ind.exp || expMin;
+
+        document.getElementById("adxVal").textContent = Number(adx).toFixed(1);
+        document.getElementById("adxTag").textContent = adx >= 20 ? "ИМПУЛЬС" : "СЛАБЫЙ / ФЛЭТ";
+        document.getElementById("stochVal").textContent = `${Math.round(stoch)}%`;
+        document.getElementById("stochTag").textContent = stoch >= 60 ? "ВЕРХ" : (stoch <= 40 ? "НИЗ" : "ЗОНА");
+        document.getElementById("expVal").textContent = `${realExp} МИН`;
+        document.getElementById("expInfo").textContent = `Вход: ${realExp} мин`;
+
+        const pill = document.getElementById("signalPill");
+        pill.textContent = sig;
+        pill.className = "signal-pill" + (sig === "BUY" ? " buy" : sig === "SELL" ? " sell" : "");
+
+        document.getElementById("statusTitle").textContent =
+          currentStrategy === "scalp" ? `СКАЛЬП ТФ ${tfLabel}` : `${currentStrategy.toUpperCase()} ТФ ${tfLabel}`;
+        document.getElementById("statusSub").textContent = `${currentSymbol} • Уверенность: ${ind.confidence || 0}%`;
+        document.getElementById("reasonBox").textContent = ind.reason || "Ожидание сигнала...";
+
+        if (animateButton) {
+          statusCard.classList.add("flash");
+          setTimeout(() => statusCard.classList.remove("flash"), 450);
+        }
+      } catch (err) {
+        document.getElementById("reasonBox").textContent = "Ошибка связи с сервером API.";
+      } finally {
+        checkBtn.classList.remove("loading");
+        btnText.textContent = `ПРОВЕРИТЬ ВХОД НА ${expMin} МИН`;
       }
     }
 
-    verifyUserAccess();
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.impactOccurred("medium");
+      }
+      fetchMarket(true);
+    });
+
+    document.getElementById("scannerBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("scannerBtn");
+      const prev = btn.textContent;
+      btn.textContent = "⏳ Сканирую пары...";
+      try {
+        const res = await fetch(`${API_BASE}/api/scan?tf=${currentTf}&strategy=${encodeURIComponent(currentStrategy)}`);
+        const data = await res.json();
+        const list = data.signals || [];
+        if (!list.length) {
+          document.getElementById("reasonBox").textContent =
+            `Сканер (${currentStrategy.toUpperCase()}, ТФ 1М): активных входов пока нет.`;
+        } else {
+          document.getElementById("reasonBox").textContent =
+            "Найдены сигналы: " + list.slice(0, 4).map((s) => `${s.symbol} → ${s.signal} (${s.confidence}%)`).join(" | ");
+        }
+      } catch (_) {
+        document.getElementById("reasonBox").textContent = "Ошибка сканера.";
+      } finally {
+        btn.textContent = prev;
+      }
+    });
+
+    syncTfButtons();
+    fetchMarket(false);
+    setInterval(() => fetchMarket(false), 4000);
   </script>
 </body>
 </html>
