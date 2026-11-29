@@ -27,19 +27,24 @@
 
     body {
       margin: 0;
-      padding: 10px;
+      padding: clamp(8px, 1.5vh, 14px) clamp(10px, 3vw, 16px);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #111c33 0%, var(--bg) 58%);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
 
     .app {
-      max-width: 480px;
+      width: 100%;
+      max-width: 520px;
       margin: 0 auto;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      justify-content: space-between;
+      gap: clamp(6px, 1.1vh, 11px);
     }
 
     .header {
@@ -52,55 +57,63 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      min-width: 0;
     }
 
     .logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: clamp(32px, 4.4vh, 38px);
+      height: clamp(32px, 4.4vh, 38px);
+      flex-shrink: 0;
+      border-radius: 11px;
       background: linear-gradient(135deg, #2b2109, #151b2b);
       border: 1px solid rgba(245, 183, 39, 0.35);
       display: grid;
       place-items: center;
-      font-size: 17px;
+      font-size: clamp(16px, 2.2vh, 19px);
       color: var(--accent);
       box-shadow: 0 0 16px rgba(245, 183, 39, 0.15);
     }
 
     .title {
-      font-size: 15px;
+      font-size: clamp(14px, 2vh, 16.5px);
       font-weight: 800;
       letter-spacing: 0.3px;
+      line-height: 1.15;
     }
 
     .subtitle {
-      font-size: 11px;
+      font-size: clamp(10.5px, 1.4vh, 12px);
       color: var(--muted);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .live-badge {
       background: rgba(22, 199, 132, 0.12);
       color: var(--green);
       border: 1px solid rgba(22, 199, 132, 0.3);
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: clamp(10.5px, 1.4vh, 11.5px);
       font-weight: 700;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .strategies {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      gap: clamp(6px, 1vh, 8px);
     }
 
     .strat-btn {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 7px 10px;
+      border-radius: 12px;
+      padding: clamp(7px, 1vh, 10px) clamp(9px, 2.2vw, 12px);
       color: var(--text);
       text-align: left;
       cursor: pointer;
@@ -108,7 +121,7 @@
     }
 
     .strat-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     .strat-btn.active {
@@ -118,95 +131,107 @@
     }
 
     .strat-name {
-      font-size: 11.5px;
+      font-size: clamp(11px, 1.55vh, 12.5px);
       font-weight: 800;
       display: block;
+      line-height: 1.2;
     }
 
     .strat-sub {
-      font-size: 10px;
+      font-size: clamp(9.5px, 1.3vh, 10.5px);
       color: var(--muted);
       display: block;
-      margin-top: 1px;
+      margin-top: 2px;
+      line-height: 1.15;
     }
 
     .scanner-btn {
       width: 100%;
-      padding: 8px 12px;
-      border-radius: 11px;
+      padding: clamp(8px, 1.1vh, 11px) 12px;
+      border-radius: 12px;
       border: 1px solid rgba(22, 199, 132, 0.3);
       background: linear-gradient(90deg, rgba(17, 163, 127, 0.22), rgba(22, 199, 132, 0.14));
       color: #c9fff0;
       font-weight: 700;
-      font-size: 12px;
+      font-size: clamp(11.5px, 1.55vh, 13px);
       cursor: pointer;
       transition: transform 0.14s ease, filter 0.15s ease;
     }
 
     .scanner-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
       filter: brightness(1.1);
     }
 
     .pair-row {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 10px;
+      border-radius: 13px;
+      padding: clamp(7px, 0.9vh, 10px) clamp(9px, 2.2vw, 12px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     select.pair-select {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 12.5px;
+      border-radius: 10px;
+      padding: clamp(6px, 0.8vh, 8px) 10px;
+      font-size: clamp(12px, 1.6vh, 13px);
       font-weight: 700;
       flex: 1;
+      min-width: 0;
       outline: none;
     }
 
     .price-box {
       text-align: right;
+      flex-shrink: 0;
     }
 
     .price-val {
-      font-size: 14px;
+      font-size: clamp(13.5px, 1.9vh, 16px);
       font-weight: 800;
+      line-height: 1.15;
     }
 
     .price-delta {
-      font-size: 10px;
+      font-size: clamp(10px, 1.3vh, 11px);
       color: var(--muted);
+      line-height: 1.15;
     }
 
     .chart-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px;
+      border-radius: 14px;
+      padding: clamp(7px, 0.9vh, 10px);
+      flex: 1 1 auto;
+      min-height: 118px;
+      max-height: 220px;
+      display: flex;
+      flex-direction: column;
     }
 
     .chart-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      font-size: clamp(10.5px, 1.4vh, 11.5px);
       color: var(--muted);
       margin-bottom: 6px;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .ema-legend {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 10px;
+      font-size: clamp(10px, 1.3vh, 11px);
       font-weight: 700;
     }
 
@@ -220,54 +245,61 @@
 
     canvas#chart {
       width: 100%;
-      height: 136px;
+      height: 100%;
+      min-height: 92px;
+      flex: 1;
       display: block;
-      border-radius: 9px;
+      border-radius: 10px;
       background: #080d18;
     }
 
-    /* Компактные карточки индикаторов */
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: clamp(6px, 1vw, 8px);
     }
 
     .metric-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
+      border-radius: 11px;
+      padding: clamp(6px, 0.85vh, 9px) clamp(8px, 1.8vw, 10px);
+      min-width: 0;
     }
 
     .metric-label {
-      font-size: 9px;
+      font-size: clamp(9px, 1.15vh, 10px);
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.3px;
+      line-height: 1.15;
     }
 
     .metric-val {
-      font-size: 13px;
+      font-size: clamp(13px, 1.8vh, 15.5px);
       font-weight: 800;
       margin-top: 2px;
       line-height: 1.15;
     }
 
     .metric-tag {
-      font-size: 8.5px;
+      font-size: clamp(8.5px, 1.1vh, 9.5px);
       font-weight: 700;
       margin-top: 3px;
       display: inline-block;
-      padding: 1.5px 5px;
+      padding: 2px 6px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
-      line-height: 1.2;
+      line-height: 1.15;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tf-title {
-      font-size: 10.5px;
+      font-size: clamp(10px, 1.3vh, 11px);
       color: var(--muted);
       line-height: 1.25;
     }
@@ -275,23 +307,23 @@
     .tf-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      gap: 6px;
     }
 
     .tf-btn {
-      padding: 6px 4px;
-      border-radius: 9px;
+      padding: clamp(6px, 0.85vh, 8px) 4px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 11px;
+      font-size: clamp(10.5px, 1.4vh, 11.5px);
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
     }
 
     .tf-btn:active:not(:disabled) {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
 
     .tf-btn.active {
@@ -327,12 +359,12 @@
 
     .check-btn {
       width: 100%;
-      padding: 11px 14px;
+      padding: clamp(10px, 1.4vh, 14px) 14px;
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       background: linear-gradient(135deg, var(--accent-2), var(--accent));
       color: #161004;
-      font-size: 13px;
+      font-size: clamp(12.5px, 1.7vh, 14px);
       font-weight: 900;
       letter-spacing: 0.3px;
       cursor: pointer;
@@ -349,7 +381,7 @@
     }
 
     .check-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
       filter: brightness(0.92);
       box-shadow: 0 3px 10px rgba(245, 183, 39, 0.2);
     }
@@ -367,8 +399,8 @@
     .status-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 9px 10px;
+      border-radius: 14px;
+      padding: clamp(8px, 1.1vh, 11px) clamp(10px, 2.2vw, 12px);
       transition: border-color 0.2s ease, transform 0.15s ease;
     }
 
@@ -382,13 +414,13 @@
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
-      font-size: 13px;
+      font-size: clamp(12.5px, 1.65vh, 13.5px);
     }
 
     .signal-pill {
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: clamp(10px, 1.3vh, 11px);
       font-weight: 800;
       background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
@@ -401,11 +433,11 @@
 
     .signal-pill.sell {
       background: rgba(234, 57, 67, 0.18);
-      color: #ff6b72);
+      color: #ff6b72;
     }
 
     .status-sub {
-      font-size: 11px;
+      font-size: clamp(10.5px, 1.35vh, 11.5px);
       color: var(--muted);
       margin-top: 2px;
     }
@@ -415,8 +447,8 @@
       background: #090f1c;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 9px;
-      font-size: 11.5px;
+      padding: clamp(7px, 0.9vh, 9px) 10px;
+      font-size: clamp(11px, 1.45vh, 12px);
       line-height: 1.38;
       color: var(--text);
     }
@@ -500,7 +532,7 @@
           <span id="expInfo">Вход: 1 мин</span>
         </div>
       </div>
-      <canvas id="chart" width="440" height="136"></canvas>
+      <canvas id="chart"></canvas>
     </div>
 
     <div class="metrics">
@@ -615,10 +647,10 @@
       const ctx = canvas.getContext("2d");
       const dpr = window.devicePixelRatio || 1;
       const rectW = canvas.clientWidth || 440;
-      const rectH = 136;
-      if (canvas.width !== rectW * dpr || canvas.height !== rectH * dpr) {
-        canvas.width = rectW * dpr;
-        canvas.height = rectH * dpr;
+      const rectH = canvas.clientHeight || 136;
+      if (canvas.width !== Math.round(rectW * dpr) || canvas.height !== Math.round(rectH * dpr)) {
+        canvas.width = Math.round(rectW * dpr);
+        canvas.height = Math.round(rectH * dpr);
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -665,7 +697,7 @@
       const leftPad = 8;
       const topPad = 10;
       const plotH = h - topPad * 2;
-      const plotW = w - leftPad - rightPad;
+      const plotW = Math.max(40, w - leftPad - rightPad);
 
       const stepX = plotW / maxSlots;
       const candleW = Math.max(4, Math.min(8, stepX * 0.62));
@@ -831,6 +863,8 @@
         btn.textContent = prev;
       }
     });
+
+    window.addEventListener("resize", () => fetchMarket(false));
 
     syncTfButtons();
     fetchMarket(false);
