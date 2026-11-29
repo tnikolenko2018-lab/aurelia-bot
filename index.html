@@ -41,30 +41,30 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px 2px;
+      padding: 2px;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo-icon {
-      width: 38px; height: 38px; border-radius: 12px;
+      width: 36px; height: 36px; border-radius: 11px;
       background: linear-gradient(135deg, #f7ce68 0%, #c88719 100%);
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 14px rgba(245, 196, 81, 0.25);
     }
-    .logo-icon svg { width: 20px; height: 20px; fill: #07090f; }
+    .logo-icon svg { width: 19px; height: 19px; fill: #07090f; }
     .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: var(--gold); }
     .brand-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
     .status-pill {
       display: flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 20px;
+      padding: 6px 11px; border-radius: 20px;
       background: rgba(245, 196, 81, 0.14);
       border: 1px solid rgba(245, 196, 81, 0.35);
       font-size: 11px; font-weight: 700; color: var(--gold);
@@ -78,15 +78,15 @@
 
     .strat-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
     .strat-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 10px;
+      border-radius: 13px;
+      padding: 10px 6px;
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -96,29 +96,29 @@
       border-color: var(--gold);
       box-shadow: 0 4px 16px rgba(245, 196, 81, 0.12);
     }
-    .strat-name { font-size: 12px; font-weight: 800; color: var(--text); }
+    .strat-name { font-size: 10.5px; font-weight: 800; color: var(--text); }
     .strat-card.active .strat-name { color: var(--gold); }
-    .strat-desc { font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .strat-desc { font-size: 9px; color: var(--muted); margin-top: 3px; }
 
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
     .scan-btn {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border-radius: 13px;
       border: 1px solid rgba(0, 230, 153, 0.4);
       background: linear-gradient(135deg, rgba(0, 230, 153, 0.16), rgba(0, 230, 153, 0.06));
       color: var(--green);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -144,7 +144,7 @@
       font-family: 'Inter', sans-serif;
       font-size: 14px;
       font-weight: 700;
-      padding: 12px 32px 12px 14px;
+      padding: 11px 32px 11px 13px;
       border-radius: 13px;
       outline: none;
     }
@@ -161,13 +161,13 @@
     .chart-area {
       position: relative;
       width: 100%;
-      height: 175px;
+      height: 165px;
       background: #080b12;
       border-radius: 15px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
-    canvas { width: 100%; height: 175px; display: block; }
+    canvas { width: 100%; height: 165px; display: block; }
     .chart-tag {
       position: absolute; top: 10px; left: 10px;
       font-size: 11px; font-weight: 600; color: var(--muted);
@@ -179,43 +179,47 @@
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 9px;
     }
 
     .metric-card {
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 13px;
-      padding: 10px 10px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
     .m-label { font-size: 10px; color: var(--muted); font-weight: 600; }
-    .m-val { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; }
+    .m-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
     .m-badge {
-      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+      font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
       width: fit-content; background: rgba(255, 255, 255, 0.07); color: var(--muted);
     }
     .m-badge.buy { background: var(--green-bg); color: var(--green); }
     .m-badge.sell { background: var(--red-bg); color: var(--red); }
 
-    .tf-row {
+    .tf-wrap {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
     }
-    .tf-label { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .tf-group { display: flex; gap: 6px; }
+    .tf-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .tf-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
     .tf-btn {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px; font-weight: 700;
-      padding: 8px 10px; border-radius: 10px;
+      font-size: 10.5px; font-weight: 700;
+      padding: 8px 4px; border-radius: 10px;
       cursor: pointer;
+      text-align: center;
     }
     .tf-btn.active {
       background: rgba(245, 196, 81, 0.18);
@@ -225,7 +229,7 @@
 
     .action-btn {
       width: 100%;
-      padding: 16px;
+      padding: 15px;
       border: none;
       border-radius: 15px;
       background: linear-gradient(135deg, #f7ce68 0%, #d99b26 100%);
@@ -242,28 +246,28 @@
     .result-card {
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       background: var(--card);
       border: 1px solid rgba(245, 196, 81, 0.45);
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
     }
     .result-card.show { display: flex; }
     .result-card.call { border-color: rgba(0, 230, 153, 0.55); }
     .result-card.put { border-color: rgba(255, 59, 107, 0.55); }
 
     .res-head { display: flex; justify-content: space-between; align-items: center; }
-    .res-title { font-size: 18px; font-weight: 800; }
+    .res-title { font-size: 17px; font-weight: 800; }
     .res-title.call { color: var(--green); }
     .res-title.put { color: var(--red); }
     .res-title.wait { color: var(--gold); }
-    .res-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .res-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .res-acc { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800; color: var(--green); }
 
     .res-desc {
       font-size: 12px; line-height: 1.45; color: #cfd7ea;
       background: rgba(255, 255, 255, 0.04);
-      padding: 11px 12px; border-radius: 11px;
+      padding: 10px 12px; border-radius: 11px;
       border-left: 3px solid var(--gold);
     }
 
@@ -284,7 +288,7 @@
         </div>
         <div>
           <div class="brand-title">AURELIA AI</div>
-          <div class="brand-sub">Pro Signal Terminal v9.0</div>
+          <div class="brand-sub">Triple Strategy SMC v11.0</div>
         </div>
       </div>
       <div class="status-pill" id="st">
@@ -295,12 +299,16 @@
 
     <div class="strat-grid">
       <div class="strat-card active" id="stTrend" onclick="setStrategy('trend')">
-        <div class="strat-name">📈 EMA + MACD + BB</div>
-        <div class="strat-desc">Пробой и расширение</div>
+        <div class="strat-name">📈 EMA+MACD</div>
+        <div class="strat-desc">Пробой BB</div>
       </div>
       <div class="strat-card" id="stExt" onclick="setStrategy('extremes')">
-        <div class="strat-name">🎯 ВЕРХИ / НИЗЫ</div>
-        <div class="strat-desc">RSI + MACD + Stoch</div>
+        <div class="strat-name">🎯 ВЕРХИ/НИЗЫ</div>
+        <div class="strat-desc">RSI+Stoch</div>
+      </div>
+      <div class="strat-card" id="stSmc" onclick="setStrategy('smc')">
+        <div class="strat-name">🏦 SMART MONEY</div>
+        <div class="strat-desc">Sweep / OB / FVG</div>
       </div>
     </div>
 
@@ -339,7 +347,7 @@
 
       <div class="chart-area">
         <div class="chart-tag" id="cnt">ТФ 30С • Свечей: 0</div>
-        <canvas id="cv" width="380" height="175"></canvas>
+        <canvas id="cv" width="380" height="165"></canvas>
       </div>
 
       <div class="metrics">
@@ -360,12 +368,13 @@
         </div>
       </div>
 
-      <div class="tf-row">
-        <span class="tf-label">Таймфрейм:</span>
+      <div class="tf-wrap">
+        <span class="tf-label">Таймфрейм анализа и время отработки:</span>
         <div class="tf-group">
-          <button class="tf-btn active" id="p30" onclick="setTf(30)">30С → 3М</button>
-          <button class="tf-btn" id="p60" onclick="setTf(60)">1М → 5М</button>
-          <button class="tf-btn" id="p120" onclick="setTf(120)">2М → 5М</button>
+          <button class="tf-btn active" id="p30" onclick="setTf(30)">30С→3М</button>
+          <button class="tf-btn" id="p60" onclick="setTf(60)">1М→5М</button>
+          <button class="tf-btn" id="p120" onclick="setTf(120)">2М→5М</button>
+          <button class="tf-btn" id="p300" onclick="setTf(300)">5М→15М</button>
         </div>
       </div>
 
@@ -401,27 +410,39 @@
     let strategy = 'trend', tf = 30, exp = 3, pair = 'EUR/USD-OTC', dec = 5, candles = [], ind = { signal: 'WAIT', confidence: 0, reason: '' }, tmr = null;
 
     function getExpFor(st, t) {
+      if (t === 300) return 15;
       if (st === 'extremes') return (t === 30 || t === 60) ? 3 : 5;
       return (t === 30) ? 3 : 5;
     }
-    function tfName(t) { return t === 30 ? '30С' : (t === 60 ? '1М' : '2М'); }
+    function tfName(t) { return t === 30 ? '30С' : (t === 60 ? '1М' : (t === 120 ? '2М' : '5М')); }
 
     function updateLabels() {
       exp = getExpFor(strategy, tf);
-      document.getElementById('p30').textContent = `30С → ${getExpFor(strategy, 30)}М`;
-      document.getElementById('p60').textContent = `1М → ${getExpFor(strategy, 60)}М`;
-      document.getElementById('p120').textContent = `2М → ${getExpFor(strategy, 120)}М`;
+      document.getElementById('p30').textContent = `30С→${getExpFor(strategy, 30)}М`;
+      document.getElementById('p60').textContent = `1М→${getExpFor(strategy, 60)}М`;
+      document.getElementById('p120').textContent = `2М→${getExpFor(strategy, 120)}М`;
+      document.getElementById('p300').textContent = `5М→15М`;
       document.getElementById('scanBtn').textContent = `🔍 Сканер 14 пар • ТФ ${tfName(tf)} (вход ${exp}М)`;
       document.getElementById('mainBtn').textContent = `⚡ Проверить вход на ${exp} мин`;
       document.getElementById('val3').textContent = `${exp} МИН`;
-      document.getElementById('lbl1').textContent = strategy === 'extremes' ? 'RSI (7)' : 'EMA (9/21)';
-      document.getElementById('lbl2').textContent = strategy === 'extremes' ? 'STOCH (5)' : 'MACD (0)';
+
+      if (strategy === 'extremes') {
+        document.getElementById('lbl1').textContent = 'RSI (7)';
+        document.getElementById('lbl2').textContent = 'STOCH (5)';
+      } else if (strategy === 'smc') {
+        document.getElementById('lbl1').textContent = 'ЗОНА SMC';
+        document.getElementById('lbl2').textContent = 'SWEEP (ЛИКВ.)';
+      } else {
+        document.getElementById('lbl1').textContent = 'EMA (9/21)';
+        document.getElementById('lbl2').textContent = 'MACD (0)';
+      }
     }
 
     function setStrategy(newSt) {
       strategy = newSt;
       document.getElementById('stTrend').classList.toggle('active', newSt === 'trend');
       document.getElementById('stExt').classList.toggle('active', newSt === 'extremes');
+      document.getElementById('stSmc').classList.toggle('active', newSt === 'smc');
       updateLabels(); load();
     }
 
@@ -484,6 +505,13 @@
               v2.textContent = `${(+ind.stoch).toFixed(0)}%`;
               t2.textContent = ind.stoch >= 78 ? 'ВЕРХ (PUT)' : (ind.stoch <= 22 ? 'НИЗ (CALL)' : 'СЕРЕДИНА');
               t2.className = `m-badge ${ind.stoch >= 78 ? 'sell' : (ind.stoch <= 22 ? 'buy' : '')}`;
+            } else if (strategy === 'smc') {
+              v1.textContent = ind.smc_zone || 'ДИАПАЗОН';
+              t1.textContent = ind.signal === 'BUY' ? 'СНИЗУ ↑' : (ind.signal === 'SELL' ? 'СВЕРХУ ↓' : 'ПОИСК');
+              t1.className = `m-badge ${ind.signal === 'BUY' ? 'buy' : (ind.signal === 'SELL' ? 'sell' : '')}`;
+              v2.textContent = ind.smc_sweep || 'НЕТ';
+              t2.textContent = ind.smc_sweep === 'ДА' ? 'ВЫНОС СТОПОВ' : 'ЧИСТО';
+              t2.className = `m-badge ${ind.smc_sweep === 'ДА' ? (ind.signal === 'BUY' ? 'buy' : 'sell') : ''}`;
             } else {
               v1.textContent = ind.trend === 'UP' ? 'РОСТ ↑' : (ind.trend === 'DOWN' ? 'ПАДЕНИЕ ↓' : 'ФЛЭТ');
               t1.textContent = ind.trend === 'UP' ? 'EMA ВВЕРХ' : (ind.trend === 'DOWN' ? 'EMA ВНИЗ' : 'ФИЛЬТР');
@@ -505,7 +533,7 @@
 
     function draw() {
       const cv = document.getElementById('cv'); if (!cv || !candles.length) return;
-      const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 350, h = 175;
+      const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 350, h = 165;
       cv.width = w * dpr; cv.height = h * dpr;
       const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = 'rgba(255,255,255,0.04)';
@@ -539,7 +567,8 @@
         c.className = `result-card show ${up ? 'call' : 'put'}`;
         d.className = `res-title ${up ? 'call' : 'put'}`;
         d.textContent = up ? `▲ ВВЕРХ (CALL) • ${exp} МИН` : `▼ ВНИЗ (PUT) • ${exp} МИН`;
-        document.getElementById('sMeta').textContent = `${pair} • ТФ ${tfName(tf)} (${strategy === 'extremes' ? 'Верхи/Низы' : 'EMA+MACD+BB'})`;
+        const stName = strategy === 'extremes' ? 'Верхи/Низы' : (strategy === 'smc' ? 'Smart Money' : 'EMA+MACD+BB');
+        document.getElementById('sMeta').textContent = `${pair} • ТФ ${tfName(tf)} (${stName})`;
         a.textContent = `${ind.confidence}%`; a.style.color = up ? '#00e699' : '#ff3b6b';
         document.getElementById('sReas').textContent = ind.reason; tb.style.display = 'flex';
         if (tmr) clearInterval(tmr);
