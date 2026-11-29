@@ -27,7 +27,7 @@
 
     body {
       margin: 0;
-      padding: 14px;
+      padding: 10px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #111c33 0%, var(--bg) 58%);
       color: var(--text);
@@ -39,43 +39,43 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
     }
 
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #2b2109, #151b2b);
       border: 1px solid rgba(245, 183, 39, 0.35);
       display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 17px;
       color: var(--accent);
-      box-shadow: 0 0 20px rgba(245, 183, 39, 0.15);
+      box-shadow: 0 0 16px rgba(245, 183, 39, 0.15);
     }
 
     .title {
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
     }
 
     .subtitle {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
     }
 
@@ -83,9 +83,9 @@
       background: rgba(22, 199, 132, 0.12);
       color: var(--green);
       border: 1px solid rgba(22, 199, 132, 0.3);
-      padding: 6px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -93,14 +93,14 @@
     .strategies {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
     .strat-btn {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 7px 10px;
       color: var(--text);
       text-align: left;
       cursor: pointer;
@@ -118,27 +118,27 @@
     }
 
     .strat-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       display: block;
     }
 
     .strat-sub {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
       display: block;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .scanner-btn {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 13px;
+      padding: 8px 12px;
+      border-radius: 11px;
       border: 1px solid rgba(22, 199, 132, 0.3);
       background: linear-gradient(90deg, rgba(17, 163, 127, 0.22), rgba(22, 199, 132, 0.14));
       color: #c9fff0;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       transition: transform 0.14s ease, filter 0.15s ease;
     }
@@ -151,21 +151,21 @@
     .pair-row {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     select.pair-select {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12.5px;
       font-weight: 700;
       flex: 1;
       outline: none;
@@ -176,37 +176,37 @@
     }
 
     .price-val {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 800;
     }
 
     .price-delta {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
     }
 
     .chart-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
+      border-radius: 13px;
+      padding: 8px;
     }
 
     .chart-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
-      margin-bottom: 8px;
-      gap: 8px;
+      margin-bottom: 6px;
+      gap: 6px;
     }
 
     .ema-legend {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 11px;
+      gap: 8px;
+      font-size: 10px;
       font-weight: 700;
     }
 
@@ -220,68 +220,71 @@
 
     canvas#chart {
       width: 100%;
-      height: 170px;
+      height: 136px;
       display: block;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #080d18;
     }
 
+    /* Компактные карточки индикаторов */
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
     .metric-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 10px;
+      padding: 6px 8px;
     }
 
     .metric-label {
-      font-size: 10px;
+      font-size: 9px;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
     }
 
     .metric-val {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 800;
-      margin-top: 4px;
+      margin-top: 2px;
+      line-height: 1.15;
     }
 
     .metric-tag {
-      font-size: 10px;
+      font-size: 8.5px;
       font-weight: 700;
-      margin-top: 5px;
+      margin-top: 3px;
       display: inline-block;
-      padding: 3px 7px;
-      border-radius: 8px;
+      padding: 1.5px 5px;
+      border-radius: 6px;
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
+      line-height: 1.2;
     }
 
     .tf-title {
-      font-size: 12px;
+      font-size: 10.5px;
       color: var(--muted);
-      margin-top: 2px;
+      line-height: 1.25;
     }
 
     .tf-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .tf-btn {
-      padding: 8px 6px;
-      border-radius: 11px;
+      padding: 6px 4px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
@@ -309,7 +312,7 @@
       }
       50% {
         transform: scale(0.985);
-        box-shadow: 0 0 0 10px rgba(245, 183, 39, 0);
+        box-shadow: 0 0 0 8px rgba(245, 183, 39, 0);
       }
       100% {
         transform: scale(0.97);
@@ -324,20 +327,20 @@
 
     .check-btn {
       width: 100%;
-      padding: 14px 16px;
+      padding: 11px 14px;
       border: none;
-      border-radius: 15px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--accent-2), var(--accent));
       color: #161004;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 24px rgba(245, 183, 39, 0.25);
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(245, 183, 39, 0.22);
       transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease;
     }
 
@@ -364,8 +367,8 @@
     .status-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 13px;
+      padding: 9px 10px;
       transition: border-color 0.2s ease, transform 0.15s ease;
     }
 
@@ -379,13 +382,13 @@
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .signal-pill {
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
@@ -398,23 +401,23 @@
 
     .signal-pill.sell {
       background: rgba(234, 57, 67, 0.18);
-      color: #ff6b72;
+      color: #ff6b72);
     }
 
     .status-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .reason-box {
-      margin-top: 10px;
+      margin-top: 7px;
       background: #090f1c;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 12px;
-      line-height: 1.45;
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 11.5px;
+      line-height: 1.38;
       color: var(--text);
     }
   </style>
@@ -497,7 +500,7 @@
           <span id="expInfo">Вход: 1 мин</span>
         </div>
       </div>
-      <canvas id="chart" width="440" height="170"></canvas>
+      <canvas id="chart" width="440" height="136"></canvas>
     </div>
 
     <div class="metrics">
@@ -612,7 +615,7 @@
       const ctx = canvas.getContext("2d");
       const dpr = window.devicePixelRatio || 1;
       const rectW = canvas.clientWidth || 440;
-      const rectH = 170;
+      const rectH = 136;
       if (canvas.width !== rectW * dpr || canvas.height !== rectH * dpr) {
         canvas.width = rectW * dpr;
         canvas.height = rectH * dpr;
@@ -635,8 +638,8 @@
 
       if (!candles || candles.length === 0) {
         ctx.fillStyle = "#8a99b8";
-        ctx.font = "13px sans-serif";
-        ctx.fillText("Ожидание свечей...", 16, h / 2);
+        ctx.font = "12px sans-serif";
+        ctx.fillText("Ожидание свечей...", 14, h / 2);
         return;
       }
 
@@ -658,14 +661,14 @@
       const maxPadded = maxH + rawSpan * 0.12;
       const span = maxPadded - minPadded;
 
-      const rightPad = 56;
-      const leftPad = 10;
-      const topPad = 12;
+      const rightPad = 54;
+      const leftPad = 8;
+      const topPad = 10;
       const plotH = h - topPad * 2;
       const plotW = w - leftPad - rightPad;
 
       const stepX = plotW / maxSlots;
-      const candleW = Math.max(4, Math.min(9, stepX * 0.62));
+      const candleW = Math.max(4, Math.min(8, stepX * 0.62));
 
       const toX = (idx) => leftPad + idx * stepX + stepX / 2;
       const toY = (val) => topPad + (1 - (val - minPadded) / span) * plotH;
@@ -676,7 +679,7 @@
         const color = isUp ? "#16c784" : "#ea3943";
 
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.moveTo(x, toY(c.high));
         ctx.lineTo(x, toY(c.low));
@@ -693,7 +696,7 @@
 
       if (ema9Slice.length > 1) {
         ctx.strokeStyle = "#ffcf54";
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ema9Slice.forEach((val, idx) => {
           const x = toX(idx);
@@ -706,7 +709,7 @@
 
       if (ema21Slice.length > 1) {
         ctx.strokeStyle = "#4da3ff";
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ema21Slice.forEach((val, idx) => {
           const x = toX(idx);
@@ -728,10 +731,10 @@
       ctx.setLineDash([]);
 
       ctx.fillStyle = "#f5b727";
-      ctx.fillRect(w - rightPad + 2, yLast - 9, rightPad - 4, 18);
+      ctx.fillRect(w - rightPad + 2, yLast - 8, rightPad - 4, 16);
       ctx.fillStyle = "#120d02";
-      ctx.font = "bold 10px sans-serif";
-      ctx.fillText(Number(lastClose).toFixed(5), w - rightPad + 5, yLast + 3.5);
+      ctx.font = "bold 9.5px sans-serif";
+      ctx.fillText(Number(lastClose).toFixed(5), w - rightPad + 4, yLast + 3);
     }
 
     async function fetchMarket(animateButton = false) {
