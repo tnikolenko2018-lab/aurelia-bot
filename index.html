@@ -37,16 +37,38 @@
     }
 
     .app {
-      position: relative;
-      z-index: 1;
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
       flex: 1;
-      display: flex;
+      display: none;
       flex-direction: column;
       justify-content: space-between;
       gap: clamp(6px, 1.1vh, 11px);
+    }
+
+    .lock-screen {
+      max-width: 420px;
+      width: 100%;
+      margin: 18vh auto;
+      padding: 22px 20px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .lock-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .lock-msg {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
     }
 
     .header {
@@ -192,7 +214,6 @@
     .price-box {
       text-align: right;
       flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
     }
 
     .price-val {
@@ -268,7 +289,6 @@
       border-radius: 11px;
       padding: clamp(6px, 0.85vh, 9px) clamp(8px, 1.8vw, 10px);
       min-width: 0;
-      font-variant-numeric: tabular-nums;
     }
 
     .metric-label {
@@ -482,20 +502,13 @@
       line-height: 1.38;
       color: var(--text);
     }
-
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 50;
-      opacity: 0.42;
-    }
   </style>
 </head>
 <body>
-  <canvas id="snowCanvas"></canvas>
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-title">🔒 Доступ закрыт</div>
+    <div class="lock-msg" id="lockMsg">Проверяем доступ по коду активации...</div>
+  </div>
 
   <div class="app">
     <div class="header">
@@ -533,24 +546,15 @@
     <div class="pair-row">
       <select class="pair-select" id="pairSelect">
         <optgroup label="OTC пары">
-          <option value="USD/CHF-OTC">USD/CHF (OTC)</option>
-          <option value="NZD/USD-OTC">NZD/USD (OTC)</option>
           <option value="EUR/USD-OTC">EUR/USD (OTC)</option>
-          <option value="USD/CAD-OTC">USD/CAD (OTC)</option>
-          <option value="USD/JPY-OTC">USD/JPY (OTC)</option>
           <option value="GBP/USD-OTC">GBP/USD (OTC)</option>
           <option value="AUD/USD-OTC">AUD/USD (OTC)</option>
-          <option value="AUD/JPY-OTC">AUD/JPY (OTC)</option>
-          <option value="GBP/CAD-OTC">GBP/CAD (OTC)</option>
-          <option value="EUR/CHF-OTC">EUR/CHF (OTC)</option>
-          <option value="AUD/CHF-OTC">AUD/CHF (OTC)</option>
-          <option value="CHF/JPY-OTC">CHF/JPY (OTC)</option>
           <option value="GBP/JPY-OTC">GBP/JPY (OTC)</option>
+          <option value="USD/CHF-OTC">USD/CHF (OTC)</option>
           <option value="BTC-OTC">BTC (OTC)</option>
           <option value="ETH-OTC">ETH (OTC)</option>
         </optgroup>
         <optgroup label="Валютные пары">
-          <option value="EUR/USD">EUR/USD</option>
           <option value="EUR/CAD">EUR/CAD</option>
           <option value="GBP/CAD">GBP/CAD</option>
           <option value="NZD/USD">NZD/USD</option>
@@ -633,10 +637,26 @@
     let currentTf = 60;
     let currentSymbol = document.getElementById("pairSelect").value;
     let firstPrice = null;
+    let accessGranted = false;
+    let pollTimer = null;
 
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const initData = tg ? tg.initData || "" : "";
+
+    function apiHeaders() {
+      return initData ? { "X-Telegram-Init-Data": initData } : {};
+    }
+
+    function showLocked(message) {
+      accessGranted = false;
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      document.querySelector(".app").style.display = "none";
+      const lockEl = document.getElementById("lockScreen");
+      lockEl.style.display = "block";
+      document.getElementById("lockMsg").textContent = message;
     }
 
     function syncTfButtons() {
@@ -660,6 +680,7 @@
 
     document.querySelectorAll(".strat-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (!accessGranted) return;
         document.querySelectorAll(".strat-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentStrategy = btn.dataset.strategy;
@@ -670,7 +691,7 @@
 
     document.querySelectorAll(".tf-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (btn.disabled) return;
+        if (!accessGranted || btn.disabled) return;
         currentTf = Number(btn.dataset.tf);
         syncTfButtons();
         fetchMarket(true);
@@ -678,6 +699,7 @@
     });
 
     document.getElementById("pairSelect").addEventListener("change", (e) => {
+      if (!accessGranted) return;
       currentSymbol = e.target.value;
       firstPrice = null;
       fetchMarket(true);
@@ -821,6 +843,8 @@
     }
 
     async function fetchMarket(animateButton = false) {
+      if (!accessGranted) return;
+
       const checkBtn = document.getElementById("checkBtn");
       const btnText = document.getElementById("checkBtnText");
       const statusCard = document.getElementById("statusCard");
@@ -833,7 +857,11 @@
 
       try {
         const url = `${API_BASE}/api/market?symbol=${encodeURIComponent(currentSymbol)}&tf=${currentTf}&strategy=${encodeURIComponent(currentStrategy)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { headers: apiHeaders() });
+        if (res.status === 401 || res.status === 403) {
+          showLocked("Аккаунт не активирован. Отправьте одноразовый код в чат бота.");
+          return;
+        }
         const data = await res.json();
 
         const price = data.price;
@@ -897,18 +925,26 @@
     }
 
     document.getElementById("checkBtn").addEventListener("click", () => {
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-        window.Telegram.WebApp.HapticFeedback.impactOccurred("medium");
+      if (!accessGranted) return;
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("medium");
       }
       fetchMarket(true);
     });
 
     document.getElementById("scannerBtn").addEventListener("click", async () => {
+      if (!accessGranted) return;
       const btn = document.getElementById("scannerBtn");
       const prev = btn.textContent;
       btn.textContent = "⏳ Сканирую пары...";
       try {
-        const res = await fetch(`${API_BASE}/api/scan?tf=${currentTf}&strategy=${encodeURIComponent(currentStrategy)}`);
+        const res = await fetch(`${API_BASE}/api/scan?tf=${currentTf}&strategy=${encodeURIComponent(currentStrategy)}`, {
+          headers: apiHeaders(),
+        });
+        if (res.status === 401 || res.status === 403) {
+          showLocked("Аккаунт не активирован. Отправьте одноразовый код в чат бота.");
+          return;
+        }
         const data = await res.json();
         const list = data.signals || [];
         if (!list.length) {
@@ -925,58 +961,45 @@
       }
     });
 
-    window.addEventListener("resize", () => fetchMarket(false));
+    window.addEventListener("resize", () => {
+      if (accessGranted) fetchMarket(false);
+    });
 
-    (function initSnow() {
-      const canvas = document.getElementById("snowCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const flakes = [];
-      const count = 28;
-
-      function resizeSnow() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+    async function checkAccessAndStart() {
+      if (tg) {
+        tg.ready();
+        tg.expand();
       }
 
-      for (let i = 0; i < count; i++) {
-        flakes.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          r: 1 + Math.random() * 2.1,
-          speedY: 0.35 + Math.random() * 0.7,
-          drift: Math.random() * Math.PI * 2,
-          driftSpeed: 0.008 + Math.random() * 0.014,
-          alpha: 0.25 + Math.random() * 0.5,
-        });
+      if (!initData) {
+        showLocked("Откройте AURELIA AI внутри Telegram и активируйте аккаунт одноразовым кодом.");
+        return;
       }
 
-      function tickSnow() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const f of flakes) {
-          f.y += f.speedY;
-          f.drift += f.driftSpeed;
-          const x = f.x + Math.sin(f.drift) * 10;
-          if (f.y > canvas.height + 6) {
-            f.y = -6;
-            f.x = Math.random() * canvas.width;
-          }
-          ctx.beginPath();
-          ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(238, 243, 255, ${f.alpha})`;
-          ctx.fill();
+      try {
+        const res = await fetch(`${API_BASE}/api/check-access`, { headers: apiHeaders() });
+        const data = await res.json();
+        if (!data.allowed) {
+          showLocked("Аккаунт не активирован. Отправьте одноразовый код в чат бота.");
+          return;
         }
-        requestAnimationFrame(tickSnow);
+      } catch (_) {
+        showLocked("Не удалось проверить доступ. Попробуйте позже.");
+        return;
       }
 
-      resizeSnow();
-      window.addEventListener("resize", resizeSnow);
-      tickSnow();
-    })();
+      accessGranted = true;
+      document.getElementById("lockScreen").style.display = "none";
+      document.querySelector(".app").style.display = "flex";
 
-    syncTfButtons();
-    fetchMarket(false);
-    setInterval(() => fetchMarket(false), 4000);
+      syncTfButtons();
+      fetchMarket(false);
+      if (!pollTimer) {
+        pollTimer = setInterval(() => fetchMarket(false), 4000);
+      }
+    }
+
+    checkAccessAndStart();
   </script>
 </body>
 </html>
